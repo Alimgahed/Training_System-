@@ -14,9 +14,13 @@ const doc = { name: 'وثيقة', file_path: '/test.pdf', documentation_type_id:
 assert.equal(document.safeParse(doc).success, false, 'No attachment target must fail');
 assert.equal(document.safeParse({ ...doc, learning_subject_id: '1' }).success, true, 'One target must pass');
 assert.equal(document.safeParse({ ...doc, learning_subject_id: 1, course_id: 2 }).success, false, 'Multiple targets must fail');
+const job = schema('jobs');
+assert.equal(job.safeParse({ name:'وظيفة', code:' ' }).success, false);
+assert.equal(job.parse({ name:'وظيفة', code:'0' }).code, 0);
 const evaluation = schema('performance-evaluation-items');
 assert.equal(evaluation.safeParse({ name: 'بند', minimum_score: 9, maximum_score: 5 }).success, false);
 assert.equal(evaluation.safeParse({ name: 'بند', minimum_score: 0, maximum_score: 0 }).success, true);
+assert.equal(evaluation.safeParse({ name:'بند', minimum_score:'', maximum_score:5 }).success, false);
 const grade = schema('grades');
 assert.equal(typeof grade.parse({ name: 'درجة', code: '3', grade_interval: '8' }).code, 'number');
 assert.equal(grade.safeParse({ name: '  ', code: 3, grade_interval: 8 }).success, false);
@@ -34,4 +38,4 @@ assert.equal(course.safeParse({ ...c, number_of_internal_participants: 1.5 }).su
 assert.equal(course.parse({ ...c, number_of_internal_participants: '' }).number_of_internal_participants, null);
 assert.equal(course.parse({ ...c, number_of_internal_participants: 0 }).number_of_internal_participants, 0);
 assert.equal(course.parse({ ...c, cost: '123456789012345678.99' }).cost, '123456789012345678.99');
-console.log('21 contract assertions passed. Required course fields, dates, integer values, nullable counts and decimal precision verified.');
+console.log('24 contract assertions passed. Required course fields, dates, integer values, nullable counts and decimal precision verified.');

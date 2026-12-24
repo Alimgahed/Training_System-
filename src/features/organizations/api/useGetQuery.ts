@@ -4,7 +4,7 @@ import { getOrganization } from './get';
 export const useOrganization = (id: string | number) => {
   return useQuery({
     queryKey: ['organization', id],
-    queryFn: () => getOrganization(id),
+    queryFn: ({ signal }) => getOrganization(id, signal),
     enabled: !!id,
   });
 };

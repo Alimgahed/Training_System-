@@ -1,7 +1,8 @@
+import { PersonPicker } from '../../persons/components/PersonPicker';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useForm, useWatch, type DefaultValues } from 'react-hook-form';
+import { Controller, useForm, useWatch, type DefaultValues } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 import { ArrowRight, CalendarDays, Coins, GraduationCap, Info, Layers, Save, Users } from 'lucide-react';
@@ -132,7 +133,17 @@ function CourseFields({id,record}:{id?:string;record?:Course}) {
       </div></Card></div>
       <div id="course-section-schedule" data-course-section="schedule" className="course-editor-panel course-editor-panel--schedule"><Card title="المواعيد والمكان" action={<CalendarDays size={22} aria-hidden="true"/>}><div className="course-editor-section"><div className="course-editor-dates"><Input label="تاريخ البداية" type="date" required error={errors.starting_date?.message} {...register('starting_date')} onInput={e=>setValue('starting_date',e.currentTarget.value,{shouldDirty:true})}/><Input label="تاريخ النهاية" type="date" error={errors.end_date?.message} {...register('end_date')} onInput={e=>setValue('end_date',e.currentTarget.value,{shouldDirty:true})}/></div><Lookup label="القاعات" loading={roomQuery.isLoading} failed={roomQuery.isError} retry={roomQuery.refetch}><Select label="قاعة التدريب" required options={options(roomQuery.data)} error={errors.room_id?.message} {...register('room_id')}/>{!roomQuery.data?.length&&<p role="status">لا توجد قاعات متاحة. <Link to="/rooms/new">إضافة قاعة تدريب</Link></p>}</Lookup></div></Card></div>
       </div><div className="course-editor-column course-editor-column--support">
-      <div id="course-section-team" data-course-section="team" className="course-editor-panel course-editor-panel--team"><Card title="فريق التدريب" action={<Users size={22} aria-hidden="true"/>}><div className="course-editor-section"><Lookup label="الموظفين والمدربين" loading={peopleQuery.isLoading} failed={peopleQuery.isError} retry={peopleQuery.refetch}><Select label="المدرب الأساسي" required options={options(trainers)} error={errors.trainer_id?.message} {...register('trainer_id')}/><Select label="المدرب الاحتياطي" options={options(trainers)} error={errors.backup_trainer_id?.message} {...register('backup_trainer_id')}/><Select label="منسق الدورة" options={options(peopleQuery.data)} error={errors.coordinator_id?.message} {...register('coordinator_id')}/>{!trainers.length&&<p role="status">لا يوجد موظف مسجل كمدرب. <Link to="/persons">راجع بيانات الموظفين</Link></p>}</Lookup></div></Card></div>
+      <div id="course-section-team" data-course-section="team" className="course-editor-panel course-editor-panel--team"><Card title="فريق التدريب" action={<Users size={22} aria-hidden="true"/>}><div className="course-editor-section"><Lookup label="الموظفين والمدربين" loading={peopleQuery.isLoading} failed={peopleQuery.isError} retry={peopleQuery.refetch}>
+        <Controller control={control} name="trainer_id" render={({ field }) =>
+          <PersonPicker label="المدرب الأساسي *" field={field} people={trainers} loading={peopleQuery.isLoading} error={errors.trainer_id?.message} />
+        } />
+        <Controller control={control} name="backup_trainer_id" render={({ field }) =>
+          <PersonPicker label="المدرب الاحتياطي" field={field} people={trainers} loading={peopleQuery.isLoading} error={errors.backup_trainer_id?.message} />
+        } />
+        <Controller control={control} name="coordinator_id" render={({ field }) =>
+          <PersonPicker label="منسق الدورة" field={field} people={peopleQuery.data || []} loading={peopleQuery.isLoading} error={errors.coordinator_id?.message} />
+        } />
+        {!trainers.length&&<p role="status">لا يوجد موظف مسجل كمدرب. <Link to="/persons">راجع بيانات الموظفين</Link></p>}</Lookup></div></Card></div>
       <div id="course-section-funding" data-course-section="funding" className="course-editor-panel course-editor-panel--funding"><Card title="المشاركون والتمويل" action={<Coins size={22} aria-hidden="true"/>}><div className="course-editor-grid"><Input label="عدد المشاركين الداخليين" type="number" step="1" error={errors.number_of_internal_participants?.message} {...register('number_of_internal_participants')}/><Input label="عدد المشاركين الخارجيين" type="number" step="1" error={errors.number_of_external_participants?.message} {...register('number_of_external_participants')}/><Input label="التكلفة" placeholder="أدخل التكلفة" type="number" step="any" error={errors.cost?.message} {...register('cost')}/><Lookup label="جهات التمويل" loading={organizationQuery.isLoading} failed={organizationQuery.isError} retry={organizationQuery.refetch}><Select label="الجهة الممولة" options={options(organizationQuery.data)} error={errors.funding_organization_id?.message} {...register('funding_organization_id')}/></Lookup></div><p className="course-editor-note">أعداد المشاركين وجهة التمويل والمدرب الاحتياطي والمنسق حقول اختيارية. اترك العدد فارغاً إذا لم يُحدد بعد.</p></Card></div>
       </div>
     </fieldset>

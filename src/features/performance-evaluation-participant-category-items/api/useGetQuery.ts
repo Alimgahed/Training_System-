@@ -4,7 +4,7 @@ import { getPerformanceEvaluationParticipantCategoryItem } from './get';
 export const usePerformanceEvaluationParticipantCategoryItem = (id: string | number) => {
   return useQuery({
     queryKey: ['performance-evaluation-participant-category-item', id],
-    queryFn: () => getPerformanceEvaluationParticipantCategoryItem(id),
+    queryFn: ({ signal }) => getPerformanceEvaluationParticipantCategoryItem(id, signal),
     enabled: !!id,
   });
 };

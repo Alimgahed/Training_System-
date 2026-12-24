@@ -9,7 +9,8 @@ import { Select } from '../../../shared/components/Select';
 import { useQualificationTypes } from '../../qualification-types/api/useListQuery';
 
 const schema = z.object({
-  code: z.coerce.number().int('الكود يجب أن يكون رقماً صحيحاً'),
+  code: z.preprocess(value => typeof value === 'string' && !value.trim() ? undefined : value,
+    z.coerce.number({ invalid_type_error: 'أدخل الكود بالأرقام' }).int('الكود يجب أن يكون رقماً صحيحاً')),
   name: z.string().trim().min(1, 'هذا الحقل مطلوب'),
   qualification_type_id: z.coerce.number().int().positive('اختر قيمة من القائمة'),
 
@@ -21,7 +22,7 @@ export function LearningPathCreate() {
   const navigate = useNavigate();
   const mutation = useReferenceMutation<FormInputs>();
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormInputs>({
+  const { register, handleSubmit, formState: { errors } } = useForm<z.input<typeof schema>, FormInputs>({
     resolver: zodResolver(schema),
   });
 

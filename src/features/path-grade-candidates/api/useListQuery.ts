@@ -4,6 +4,6 @@ import { getPathGradeCandidates } from './list';
 export const usePathGradeCandidates = () => {
   return useQuery({
     queryKey: ['path-grade-candidates'],
-    queryFn: getPathGradeCandidates,
+    queryFn: ({ signal }) => getPathGradeCandidates(signal),
   });
 };

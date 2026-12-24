@@ -4,7 +4,7 @@ import { getLearningSubject } from './get';
 export const useLearningSubject = (id: string | number) => {
   return useQuery({
     queryKey: ['learning-subject', id],
-    queryFn: () => getLearningSubject(id),
+    queryFn: ({ signal }) => getLearningSubject(id, signal),
     enabled: !!id,
   });
 };

@@ -4,6 +4,6 @@ import { getPerformanceEvaluationItems } from './list';
 export const usePerformanceEvaluationItems = () => {
   return useQuery({
     queryKey: ['performance-evaluation-items'],
-    queryFn: getPerformanceEvaluationItems,
+    queryFn: ({ signal }) => getPerformanceEvaluationItems(signal),
   });
 };

@@ -49,11 +49,18 @@ function render(mode) {
   client.setQueryData(['planned-courses',{}],courses);
   client.setQueryData(['course-sessions'],[{id:4,course_id:1,session_date:today,start_time:'bad time'}]);
  }
+ if(mode === 'refresh-error') {
+  client.setQueryData(['persons'],people);
+  client.getQueryCache().find({queryKey:['persons']}).setState({status:'error',error:new Error('synthetic timeout')});
+ }
  if(mode === 'error') client.getQueryCache().find({queryKey:['executed-courses',{}]}).setState({status:'error',error:new Error('synthetic test failure')});
  const html=renderToStaticMarkup(React.createElement(QueryClientProvider,{client},React.createElement(MemoryRouter,{},React.createElement(Dashboard))));
  client.clear();
  return html;
 }
+const stale=render('refresh-error');
+assert.ok(stale.includes('تعذر تحديث الموظفين'));
+assert.ok(stale.includes('href="/persons/12"'));
 const empty=render('empty');
 assert.ok(empty.includes('لا توجد جلسات مجدولة اليوم'));
 assert.ok(empty.includes('لا توجد بيانات موظفين'));

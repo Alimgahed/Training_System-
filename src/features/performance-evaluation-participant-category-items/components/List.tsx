@@ -53,13 +53,14 @@ export function PerformanceEvaluationParticipantCategoryItemList() {
         </div>
         <RecordSearchToolbar search={search} onSearchChange={setSearch} count={filtered.length} loading={isLoading} />
         <Table
-          key={`${search}:${participantType}:${evaluationCategory}`}
+          resetKey={`${search}:${participantType}:${evaluationCategory}`}
           data={filtered}
           columns={columns}
           isLoading={isLoading}
           onRowClick={(row) => navigate('/performance-evaluation-participant-category-items/' + row.id)}
           compact
-          emptyTitle="لا توجد بيانات مسجلة"
+          emptyTitle={search.trim() ? 'لا توجد نتائج مطابقة' : 'لا توجد بيانات مسجلة'}
+          emptyDescription={search.trim() ? 'جرّب اسمًا أو كودًا مختلفًا، أو امسح البحث.' : undefined}
           emptyIcon={<ClipboardList size={28} />}
         />
       </Card>

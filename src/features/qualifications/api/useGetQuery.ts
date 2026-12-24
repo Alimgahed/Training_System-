@@ -4,7 +4,7 @@ import { getQualification } from './get';
 export const useQualification = (id: string | number) => {
   return useQuery({
     queryKey: ['qualification', id],
-    queryFn: () => getQualification(id),
+    queryFn: ({ signal }) => getQualification(id, signal),
     enabled: !!id,
   });
 };

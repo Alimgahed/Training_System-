@@ -1,3 +1,4 @@
+import { retryRead } from '../core/api/queryRetry';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { ArrowLeft,BarChart3,CalendarDays,Eye,EyeOff,Globe2,GraduationCap,LockKeyhole,ShieldCheck,UserRound,UsersRound } from 'lucide-react';
@@ -12,10 +13,7 @@ const AuthenticatedRoutes = lazy(() => import('./AuthenticatedRoutes'));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: {
   staleTime: 30_000,
-  retry: (count, error) => {
-    const status = (error as { response?: { status?: number } }).response?.status;
-    return count < 1 && (!status || status >= 500);
-  },
+  retry: retryRead,
 } } });
 useAuthStore.subscribe((state, previous) => {
   if (state.token !== previous.token) queryClient.clear();
@@ -63,7 +61,7 @@ export function App() {
       <span className="login-language"><Globe2 size={22} aria-hidden="true" />العربية</span>
       <section className="login-form-panel" aria-labelledby="login-title">
         <div className="login-form-content">
-          <img src="/training/organization-logo.png" alt="شعار شركة مياه الشرب والصرف الصحي بالمنيا" className="login-form-logo" width="172" height="172" />
+          <img src="/training/organization-logo.png" alt="شعار شركة مياه الشرب والصرف الصحي بالمنيا" className="login-form-logo" fetchPriority="high" width="172" height="172" />
           <header className="login-form-heading">
             <h1 id="login-title">تسجيل الدخول إلى النظام</h1>
             <p>منصة إدارة التدريب والتطوير</p>
@@ -102,7 +100,7 @@ export function App() {
         </div>
       </section>
       <section className="login-brand-panel" aria-label="منصة إدارة التدريب">
-        <img className="login-training-image" src="/training/development.jpg" alt="تدريب عملي لفريق العمل على معدات المياه" width="1440" height="737" />
+        <img className="login-training-image" src="/training/development.jpg" srcSet="/training/development-card.jpg 640w, /training/development.jpg 1440w" sizes="(max-width: 820px) 100vw, 50vw" decoding="async" alt="تدريب عملي لفريق العمل على معدات المياه" width="1440" height="737" />
         <header className="login-brand-content">
           <div className="login-platform-label"><GraduationCap size={28} aria-hidden="true" />منصة إدارة التدريب والتطوير</div>
           <h2>شركة مياه الشرب<br />والصرف الصحي بالمنيا</h2>

@@ -4,6 +4,6 @@ import { getJobTypeGroups } from './list';
 export const useJobTypeGroups = () => {
   return useQuery({
     queryKey: ['job-type-groups'],
-    queryFn: getJobTypeGroups,
+    queryFn: ({ signal }) => getJobTypeGroups(signal),
   });
 };

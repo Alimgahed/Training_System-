@@ -94,7 +94,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               <span className="sidebar-group__label">{group.icon}<span>{group.title}</span></span><ChevronDown size={16} aria-hidden="true" />
             </button>
             <div className="sidebar-group__items" hidden={!expanded}>
-              {group.items?.map((item) => <Link key={item.path} to={item.path} onClick={onClose} className={`sidebar-sub-link ${isActive(item.path) ? 'is-active' : ''}`} aria-current={isActive(item.path) ? 'page' : undefined}>{item.name}</Link>)}
+              {expanded && group.items?.map((item) => <Link key={item.path} to={item.path} onClick={onClose} className={`sidebar-sub-link ${isActive(item.path) ? 'is-active' : ''}`} aria-current={isActive(item.path) ? 'page' : undefined}>{item.name}</Link>)}
             </div>
           </section>;
         })}

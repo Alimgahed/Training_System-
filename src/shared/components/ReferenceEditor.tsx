@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm, type FieldValues, type UseFormProps, type DefaultValues } from 'react-hook-form';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { apiClient } from '../../core/api/apiClient';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { ErrorState } from './ErrorState';
@@ -10,11 +10,11 @@ const RecordContext = createContext<{ resource: string; singular: string; id?: s
 
 export function ReferenceEditor({ resource, singular, children }: { resource: string; singular: string; children: ReactNode }) {
   const { id } = useParams();
-  const query = useQuery({ queryKey: [resource, 'edit', id], enabled: Boolean(id), queryFn: async ({ signal }) => (await apiClient.get(`/${singular}/${id}`, { signal })).data });
+  const query = useQuery({ queryKey: [singular, id], enabled: Boolean(id), queryFn: async ({ signal }) => (await apiClient.get(`/${singular}/${id}`, { signal })).data });
   if (id && query.isPending) return <LoadingSkeleton variant="form" />;
   if (id && query.isError) return <ErrorState onRetry={() => query.refetch()} />;
   return <RecordContext.Provider value={{ resource, singular, id, data: query.data }}>
-    <div className="reference-editor"><p className="reference-editor-context">{id ? 'تعديل السجل' : 'إضافة سجل'} · <Link to={`/${resource}`}>العودة للقائمة</Link></p>{children}</div>
+    {children}
   </RecordContext.Provider>;
 }
 
@@ -38,6 +38,8 @@ export function useReferenceMutation<T extends FieldValues>() {
         ? (await apiClient.put(`/${context.singular}/${context.id}`, payload)).data
         : (await apiClient.post(`/new-${context.singular}`, payload)).data;
     },
-    onSuccess: () => queryClient.invalidateQueries(),
+    // All editors navigate back to the list. Mark related cached records stale
+    // without reloading every lookup on the form we are about to leave.
+    onSuccess: () => queryClient.invalidateQueries({ refetchType: 'none' }),
   });
 }

@@ -4,7 +4,7 @@ import { getParticipantType } from './get';
 export const useParticipantType = (id: string | number) => {
   return useQuery({
     queryKey: ['participant-type', id],
-    queryFn: () => getParticipantType(id),
+    queryFn: ({ signal }) => getParticipantType(id, signal),
     enabled: !!id,
   });
 };

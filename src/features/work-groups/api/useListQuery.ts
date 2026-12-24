@@ -4,6 +4,6 @@ import { getWorkGroups } from './list';
 export const useWorkGroups = () => {
   return useQuery({
     queryKey: ['work-groups'],
-    queryFn: getWorkGroups,
+    queryFn: ({ signal }) => getWorkGroups(signal),
   });
 };

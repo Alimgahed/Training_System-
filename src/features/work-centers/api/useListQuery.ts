@@ -4,6 +4,6 @@ import { getWorkCenters } from './list';
 export const useWorkCenters = () => {
   return useQuery({
     queryKey: ['work-centers'],
-    queryFn: getWorkCenters,
+    queryFn: ({ signal }) => getWorkCenters(signal),
   });
 };

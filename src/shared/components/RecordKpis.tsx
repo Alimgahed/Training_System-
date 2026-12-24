@@ -17,7 +17,7 @@ export function RecordKpis({ items, isLoading = false }: { items: RecordKpiItem[
         <article className={`record-kpi record-kpi--${tone}`} key={label}>
           <div className="record-kpi__copy">
             <h2>{label}</h2>
-            <strong>{value}</strong>
+            <strong>{value.toLocaleString('ar-EG')}</strong>
             <p>{note}</p>
           </div>
           <span className="record-kpi__icon"><Icon size={23} aria-hidden="true" /></span>

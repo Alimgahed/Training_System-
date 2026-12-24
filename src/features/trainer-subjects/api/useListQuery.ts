@@ -4,6 +4,6 @@ import { getTrainerSubjects } from './list';
 export const useTrainerSubjects = () => {
   return useQuery({
     queryKey: ['trainer-subjects'],
-    queryFn: getTrainerSubjects,
+    queryFn: ({ signal }) => getTrainerSubjects(signal),
   });
 };

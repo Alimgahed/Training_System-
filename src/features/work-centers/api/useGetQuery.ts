@@ -4,7 +4,7 @@ import { getWorkCenter } from './get';
 export const useWorkCenter = (id: string | number) => {
   return useQuery({
     queryKey: ['work-center', id],
-    queryFn: () => getWorkCenter(id),
+    queryFn: ({ signal }) => getWorkCenter(id, signal),
     enabled: !!id,
   });
 };

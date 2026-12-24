@@ -4,7 +4,7 @@ import { getRoom } from './get';
 export const useRoom = (id: string | number) => {
   return useQuery({
     queryKey: ['room', id],
-    queryFn: () => getRoom(id),
+    queryFn: ({ signal }) => getRoom(id, signal),
     enabled: !!id,
   });
 };

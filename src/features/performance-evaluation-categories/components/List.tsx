@@ -37,13 +37,14 @@ export function PerformanceEvaluationCategoryList() {
       <Card>
         <RecordSearchToolbar search={search} onSearchChange={setSearch} count={filtered.length} loading={isLoading} />
         <Table
-          key={search}
+          resetKey={search}
           data={filtered}
           columns={columns}
           isLoading={isLoading}
           onRowClick={(row) => navigate('/performance-evaluation-categories/' + row.id)}
           compact
-          emptyTitle="لا توجد بيانات مسجلة"
+          emptyTitle={search.trim() ? 'لا توجد نتائج مطابقة' : 'لا توجد بيانات مسجلة'}
+          emptyDescription={search.trim() ? 'جرّب اسمًا أو كودًا مختلفًا، أو امسح البحث.' : undefined}
           emptyIcon={<ClipboardList size={28} />}
         />
       </Card>

@@ -1,9 +1,10 @@
+import { PersonPicker } from '../../persons/components/PersonPicker';
 import { Link } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
 import { CalendarDays,KeyRound,LockKeyhole,LogOut,RotateCcw,Search,ShieldCheck,UserPlus,UsersRound } from 'lucide-react';
 import { useDeferredValue,useMemo,useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useAuthStore } from '../../../core/store/useAuthStore';
 import { Button } from '../../../shared/components/Button';
@@ -111,9 +112,9 @@ export function UserManagement() {
         <section className="user-admin-card user-create-card">
           <header><span><UserPlus size={22} /></span><div><h2>تسجيل مستخدم جديد</h2><p>اختر موظفاً ليس لديه حساب، ثم حدّد المجموعة المناسبة.</p></div></header>
           <form className="user-register-form" onSubmit={registerForm.handleSubmit(onRegister)}>
-            <Select label="الموظف *" error={registerForm.formState.errors.person_id?.message} isLoading={loadingPersons || loadingUsers}
-              options={availablePeople.map((person: any) => ({ value: person.id ?? "", label: `${person.name || 'موظف'}${person.code ? ` · ${person.code}` : ''}` }))}
-              {...registerForm.register('person_id')} />
+            <Controller control={registerForm.control} name="person_id" render={({ field, fieldState }) => (
+              <PersonPicker people={availablePeople} loading={loadingPersons || loadingUsers} field={field} error={fieldState.error?.message} />
+            )} />
             <Input label="اسم المستخدم *" autoComplete="username" error={registerForm.formState.errors.username?.message} {...registerForm.register('username')} />
             <Input label="كلمة المرور المؤقتة *" type="password" autoComplete="new-password" error={registerForm.formState.errors.password?.message} {...registerForm.register('password')} />
             <Select label="مجموعة الصلاحيات *" error={registerForm.formState.errors.group_id?.message} isLoading={loadingGroups}

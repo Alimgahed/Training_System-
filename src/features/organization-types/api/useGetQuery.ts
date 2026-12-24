@@ -4,7 +4,7 @@ import { getOrganizationType } from './get';
 export const useOrganizationType = (id: string | number) => {
   return useQuery({
     queryKey: ['organization-type', id],
-    queryFn: () => getOrganizationType(id),
+    queryFn: ({ signal }) => getOrganizationType(id, signal),
     enabled: !!id,
   });
 };

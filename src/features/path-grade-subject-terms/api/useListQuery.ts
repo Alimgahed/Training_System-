@@ -5,6 +5,6 @@ export const usePathGradeSubjectTerms = (enabled = true) => {
   return useQuery({
     enabled,
     queryKey: ['path-grade-subject-terms'],
-    queryFn: getPathGradeSubjectTerms,
+    queryFn: ({ signal }) => getPathGradeSubjectTerms(signal),
   });
 };

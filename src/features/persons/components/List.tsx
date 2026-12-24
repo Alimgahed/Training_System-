@@ -1,3 +1,5 @@
+import { searchText as normalize } from '../../../shared/searchText';
+import { PersonLoadNotice } from './PersonLoadNotice';
 import { X,ChevronDown,Plus,Search,UserCheck,UserRound,Users,UsersRound } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { Link,useNavigate,useSearchParams } from 'react-router-dom';
@@ -11,7 +13,6 @@ import type { Person } from '../types';
 
 const emptyDepartments: NonNullable<ReturnType<typeof useDepartments>['data']> = [];
 const emptyPeople: Person[] = [];
-const normalize = (value: string) => value.toLowerCase().replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632)).replace(/[أإآ]/g, 'ا').replace(/[ً-ْـ]/g, '');
 const initials = (name?: string | null) => name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('') || 'م';
 const relationName = (relation?: { name?: string | null } | null, fallback?: string | null) => relation?.name || fallback || '—';
 
@@ -43,10 +44,11 @@ export function PersonList() {
     }
     return { active, trainers };
   }, [people]);
-  const searchText = useMemo(() => people.map(person => normalize([
+  const searching = Boolean(search);
+  const searchText = useMemo(() => searching ? people.map(person => normalize([
     person.name, person.code, person.telephone_whatsapp, person.department?.name || departmentNames.get(Number(person.department_id)),
     person.job?.name, person.current_learning_path?.name,
-  ].join(' '))), [people, departmentNames]);
+  ].join(' '))) : [], [people, departmentNames, searching]);
   const filtered = Boolean(query || status !== 'all' || trainer !== 'all' || department !== 'all');
   const visiblePeople = useMemo(() => {
     if (!search && status === 'all' && trainer === 'all' && department === 'all') return people;
@@ -75,6 +77,7 @@ export function PersonList() {
       <label className="people-select"><span>مدرب؟</span><select value={trainer} onChange={event => change('trainer', event.target.value)}><option value="all">الكل</option><option value="yes">نعم</option><option value="no">لا</option></select><ChevronDown size={16} /></label>
       <label className="people-select"><span>الإدارة</span><select value={department} onChange={event => change('department', event.target.value)}><option value="all">كل الإدارات</option>{departments.map((item) => <option key={item.id} value={item.id}>{item.name || `إدارة #${item.id}`}</option>)}</select><ChevronDown size={16} /></label>
     <div className="toolbar-create"><Link className="enterprise-link-button enterprise-link-button--primary" to="/persons/new"><Plus size={20} aria-hidden="true" />إضافة موظف جديد</Link></div></section>
+    {isFetching && <PersonLoadNotice refreshing={Boolean(data)} />}
     {isError && data && <ErrorState title="تعذر تحديث الموظفين" message="نعرض آخر بيانات تم تحميلها. يمكنك إعادة المحاولة دون فقدان البحث." onRetry={() => refetch()} />}
     {isError && !data ? <ErrorState title="تعذر تحميل بيانات الموظفين" onRetry={() => refetch()} /> : <section className="people-table-card">
       <div className="people-table-top">

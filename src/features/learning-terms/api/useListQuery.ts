@@ -4,6 +4,6 @@ import { getLearningTerms } from './list';
 export const useLearningTerms = () => {
   return useQuery({
     queryKey: ['learning-terms'],
-    queryFn: getLearningTerms,
+    queryFn: ({ signal }) => getLearningTerms(signal),
   });
 };

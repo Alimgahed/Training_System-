@@ -4,6 +4,6 @@ import { getJobs } from './list';
 export const useJobs = () => {
   return useQuery({
     queryKey: ['jobs'],
-    queryFn: getJobs,
+    queryFn: ({ signal }) => getJobs(signal),
   });
 };

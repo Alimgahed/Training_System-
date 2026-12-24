@@ -4,6 +4,6 @@ import { getQualifications } from './list';
 export const useQualifications = () => {
   return useQuery({
     queryKey: ['qualifications'],
-    queryFn: getQualifications,
+    queryFn: ({ signal }) => getQualifications(signal),
   });
 };

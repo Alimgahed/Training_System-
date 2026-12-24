@@ -1,5 +1,5 @@
-import { BadgeCheck,CheckCircle2,CircleAlert,Database,Link2,Users,XCircle } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { ArrowDown,ArrowUp,ArrowUpDown,BadgeCheck,CheckCircle2,CircleAlert,Database,Link2,Users,XCircle } from 'lucide-react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { Pagination } from './Pagination';
 import { EmptyState } from './EmptyState';
 import { LoadingSkeleton } from './LoadingSkeleton';
@@ -27,10 +27,16 @@ interface TableProps<T> {
   page?: number;
   onPageChange?: (page: number) => void;
   hideSinglePagePagination?: boolean;
+  resetKey?: string;
 }
 
-export function Table<T extends object>({ columns, data, isLoading, onRowClick, emptyTitle, emptyDescription, emptyIcon, compact = false, showOverview = compact, page: requestedPage, onPageChange, hideSinglePagePagination = false }: TableProps<T>) {
+export function Table<T extends object>({ columns, data, isLoading, onRowClick, emptyTitle, emptyDescription, emptyIcon, compact = false, showOverview = compact, page: requestedPage, onPageChange, hideSinglePagePagination = false, resetKey }: TableProps<T>) {
   const [localPage, setLocalPage] = useState(1);
+  const [previousKey, setPreviousKey] = useState(resetKey);
+  if (resetKey !== previousKey) {
+    setPreviousKey(resetKey);
+    setLocalPage(1);
+  }
   const page = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage!)) : localPage;
   const setPage = (value: number) => { setLocalPage(value); onPageChange?.(value); };
   const [pageSize, setPageSize] = useState(20);
@@ -49,6 +55,10 @@ export function Table<T extends object>({ columns, data, isLoading, onRowClick, 
   }, [data, sortAccessor, sort]);
   const pages = Math.max(1, Math.ceil(sorted.length / pageSize));
   const currentPage = Math.min(page, pages);
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (region.current) region.current.scrollTop = 0;
+  }, [currentPage, pageSize, resetKey, sort, data]);
   const visibleRows = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const overview = useMemo(() => {
     if (!showOverview || !data?.length) return [];
@@ -101,13 +111,13 @@ export function Table<T extends object>({ columns, data, isLoading, onRowClick, 
         <div><span className="ui-table-overview__label">{label}</span><strong>{value}</strong><small>{note}</small></div>
       </article>)}
     </section>}
-    <div tabIndex={0} role="region" aria-label="جدول النتائج، يمكن تمريره أفقياً" className={`ui-table-wrap ${compact ? 'is-compact' : ''}`}>
+    <div ref={region} tabIndex={0} role="region" aria-label="جدول النتائج، يمكن تمريره أفقياً" className={`ui-table-wrap ${compact ? 'is-compact' : ''} ${sorted.length > 10 ? 'is-long' : ''}`}>
       <table className={`ui-table ${columns.length <= 4 ? 'ui-table--narrow' : ''}`}>
         <thead>
           <tr>
             {columns.map((col, index) => (
               <th key={index} scope="col" aria-sort={sort?.index === index ? (sort.descending ? 'descending' : 'ascending') : undefined} style={{ textAlign: col.align || 'right', width: col.width }}>
-                {typeof col.accessor !== 'function' && col.sortable !== false ? <button type="button" className="table-sort" onClick={() => { setSort({ index, descending: sort?.index === index ? !sort.descending : false }); setPage(1); }}>{col.header}{sort?.index === index ? (sort.descending ? ' ↓' : ' ↑') : ''}</button> : col.header}
+                {typeof col.accessor !== 'function' && col.sortable !== false ? <button type="button" className="table-sort" onClick={() => { setSort({ index, descending: sort?.index === index ? !sort.descending : false }); setPage(1); }}>{col.header}{sort?.index === index ? (sort.descending ? <ArrowDown size={14} /> : <ArrowUp size={14} />) : <ArrowUpDown size={14} />}</button> : col.header}
               </th>
             ))}
           </tr>
@@ -118,7 +128,7 @@ export function Table<T extends object>({ columns, data, isLoading, onRowClick, 
               key={'id' in row && (typeof row.id === 'string' || typeof row.id === 'number') ? row.id : rowIndex}
               onClick={(event) => { if (!(event.target as HTMLElement).closest('a, button, input, select, textarea')) onRowClick?.(row); }}
               tabIndex={onRowClick ? 0 : undefined}
-              aria-label={onRowClick ? 'فتح تفاصيل السجل' : undefined}
+              aria-label={onRowClick ? `فتح تفاصيل ${'name' in row && row.name ? row.name : 'السجل ' + ((currentPage - 1) * pageSize + rowIndex + 1)}` : undefined}
               onKeyDown={onRowClick ? (event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row); } } : undefined}
               className={onRowClick ? 'is-clickable' : undefined}
             >

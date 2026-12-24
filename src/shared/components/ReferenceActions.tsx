@@ -16,7 +16,7 @@ export function ReferenceActions({ placement = 'page' }: { placement?: 'page' | 
   const cache = useQueryClient();
   const mutation = useMutation({
     mutationFn: () => apiClient.delete(`/${singular}/${id}`),
-    onSuccess: async () => { await cache.invalidateQueries(); navigate(`/${resource}`); },
+    onSuccess: async () => { await cache.invalidateQueries({ refetchType: 'none' }); navigate(`/${resource}`); },
   });
   if ((!id && placement !== 'toolbar') || (id && placement === 'toolbar')) return null;
   if (!singular || id === 'new' || mode || (!id && resource === 'courses')) return null;

@@ -1,3 +1,5 @@
+import { PersonLoadNotice } from '../features/persons/components/PersonLoadNotice';
+import { ErrorState } from '../shared/components/ErrorState';
 import { useCourseSessions } from '../features/course-sessions/api/useListQuery';
 import { useExecutedCourses } from '../features/courses/api/executedCourses';
 import { usePlannedCourses } from '../features/courses/api/plannedCourses';
@@ -34,7 +36,8 @@ function DashboardLink({ to, children }: { to: string; children: ReactNode }) {
 }
 
 export function Dashboard() {
-  const { data: persons, isLoading: loadingPersons, isError: errorPersons, refetch: refetchPersons } = usePersons();
+  const { data: persons, isLoading: loadingPersons, isFetching: fetchingPersons, isError: personsFailed, refetch: refetchPersons } = usePersons();
+  const errorPersons = personsFailed && !persons;
   const { data: courses, isLoading: loadingCourses, isError: errorCourses, refetch: refetchCourses } = useCourses();
   const { data: plannedCourses, isLoading: loadingPlanned, isError: errorPlanned, refetch: refetchPlanned } = usePlannedCourses();
   const { data: executedCourses, isLoading: loadingExecuted, isError: errorExecuted, refetch: refetchExecuted } = useExecutedCourses();
@@ -65,6 +68,8 @@ export function Dashboard() {
       <div className="dashboard-welcome-copy"><h1>مرحبًا بك، <bdi>{username || 'المستخدم'}</bdi></h1><h2>في منصة إدارة التدريب والتطوير</h2><p>إدارة فعّالة للتدريب، متابعة الموظفين، وتطوير الكفاءات.</p></div>
       <Link className="enterprise-link-button enterprise-link-button--primary" to="/course-sessions"><CalendarClock size={18} aria-hidden="true" />جدول التدريب</Link>
     </header>
+    {fetchingPersons && <PersonLoadNotice refreshing={Boolean(persons)} />}
+    {personsFailed && persons && <ErrorState title="تعذر تحديث الموظفين" message="الأعداد والأسماء المعروضة من آخر تحميل ناجح." onRetry={() => refetchPersons()} />}
     <section className="dashboard-stats" aria-label="مؤشرات الموارد والتدريب">
       {stats.map(({ title, value, note, icon: Icon, tone, loading, failed, retry }) => <article className={`dashboard-stat dashboard-stat--${tone}`} key={title} aria-busy={loading}>
         <div className="dashboard-stat-icon"><Icon size={25} aria-hidden="true" /></div>

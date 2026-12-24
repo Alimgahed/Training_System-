@@ -38,13 +38,14 @@ export function RoomList() {
       <Card>
         <RecordSearchToolbar search={search} onSearchChange={setSearch} count={filtered.length} loading={isLoading} />
         <Table
-          key={search}
+          resetKey={search}
           data={filtered}
           columns={columns}
           isLoading={isLoading}
           onRowClick={(row) => navigate('/rooms/' + row.id)}
           compact
-          emptyTitle="لا توجد سجلات في قاعات التدريب"
+          emptyTitle={search.trim() ? 'لا توجد نتائج مطابقة' : 'لا توجد سجلات في قاعات التدريب'}
+          emptyDescription={search.trim() ? 'جرّب اسمًا أو كودًا مختلفًا، أو امسح البحث.' : undefined}
           emptyIcon={<Building size={28} />}
         />
       </Card>

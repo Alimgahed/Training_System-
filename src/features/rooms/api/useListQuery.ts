@@ -4,6 +4,6 @@ import { getRooms } from './list';
 export const useRooms = () => {
   return useQuery({
     queryKey: ['rooms'],
-    queryFn: getRooms,
+    queryFn: ({ signal }) => getRooms(signal),
   });
 };

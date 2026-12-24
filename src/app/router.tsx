@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { createBrowserRouter,Navigate,useParams } from 'react-router-dom';
+import { type RouteObject,Navigate,useParams } from 'react-router-dom';
 
 const Dashboard = lazy(() => import('./Dashboard').then((module) => ({ default: module.Dashboard })));
 const ClientList = lazy(() => import('../features/clients/components/List').then((module) => ({ default: module.ClientList })));
@@ -94,7 +94,7 @@ function ReadOnlyCreateRedirect() {
   return <Navigate to={`/${resource || ''}`} replace />;
 }
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: '/',
     element: <Layout />,
@@ -192,4 +192,4 @@ export const router = createBrowserRouter([
       { path: '/performance-evaluation-participant-category-items/:id', element: <PerformanceEvaluationParticipantCategoryItemDetail /> },
     ]
   }
-]);
+];

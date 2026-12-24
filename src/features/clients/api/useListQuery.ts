@@ -4,6 +4,6 @@ import { getClients } from './list';
 export const useClients = () => {
   return useQuery({
     queryKey: ['clients'],
-    queryFn: getClients,
+    queryFn: ({ signal }) => getClients(signal),
   });
 };

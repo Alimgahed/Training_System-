@@ -4,6 +4,6 @@ import { getLearningPaths } from './list';
 export const useLearningPaths = () => {
   return useQuery({
     queryKey: ['learning-paths'],
-    queryFn: getLearningPaths,
+    queryFn: ({ signal }) => getLearningPaths(signal),
   });
 };

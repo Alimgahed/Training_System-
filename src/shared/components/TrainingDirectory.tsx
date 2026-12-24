@@ -1,3 +1,4 @@
+import { searchText } from '../searchText';
 import { Eye, GraduationCap, ListFilter, Plus, Search } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import type { ReactNode } from 'react';
@@ -20,11 +21,14 @@ export function TrainingDirectory<T extends { id?: number }>({ title, descriptio
 }) {
   const [params, setParams] = useSearchParams();
   const search = params.get('q') || '';
-  const query = useDeferredValue(search.trim().toLocaleLowerCase('ar'));
+  const query = useDeferredValue(searchText(search));
   const order = params.get('order') === 'asc' ? 'asc' : 'desc';
   const change = (key: string, value: string) => setParams(current => { const next = new URLSearchParams(current); if(value) next.set(key,value); else next.delete(key); if(key !== 'page') next.delete('page'); return next; }, {replace:true});
-  const searchIndex = useMemo(() => data.map(row => ({ row, text: searchable(row).toLocaleLowerCase('ar') })), [data]);
-  const visible = useMemo(() => searchIndex.filter(entry => !query || entry.text.includes(query)).map(entry => entry.row).sort((a,b) => ((a.id ?? 0)-(b.id ?? 0))*(order==='asc'?1:-1)), [searchIndex, query, order]);
+  const ordered = useMemo(() => [...data].sort((a,b) =>
+    ((a.id ?? 0) - (b.id ?? 0)) * (order === 'asc' ? 1 : -1)), [data, order]);
+  const searching = Boolean(query);
+  const index = useMemo(() => searching ? ordered.map(row => searchText(searchable(row))) : null, [ordered, searching]);
+  const visible = useMemo(() => index ? ordered.filter((_, i) => index[i].includes(query)) : ordered, [ordered, index, query]);
   const tableColumns: Column<T>[] = [{header:'#',accessor:row=>row.id??'—',width:'80px'}, ...columns, {header:'إجراءات',accessor:row=>row.id==null?'—':<Link className="training-row-action" to={`/${resource}/${row.id}`} aria-label={`عرض السجل ${row.id}`}><Eye size={18} aria-hidden="true"/>عرض</Link>}];
   return <div className="enterprise-page training-workspace">
     <nav className="enterprise-breadcrumbs" aria-label="مسار التنقل"><Link to="/">الرئيسية</Link><span>‹</span><span>إدارة التدريب</span><span>‹</span><strong aria-current="page">{title}</strong></nav>
@@ -36,6 +40,6 @@ export function TrainingDirectory<T extends { id?: number }>({ title, descriptio
       <span className="training-result-count" role="status"><ListFilter size={18} aria-hidden="true"/>{isLoading?'جارٍ التحميل…':isError?'البيانات غير متاحة':`${visible.length} من ${data.length} سجل`}</span>
       {search && <button type="button" className="text-action" onClick={()=>change('q','')}>مسح البحث</button>}
     </section>
-    {isError?<ErrorState onRetry={()=>retry()}/>:<section className="sheet-panel"><Table key={`${query}:${order}`} page={Number(params.get('page'))||1} onPageChange={page=>change('page',String(page))} columns={tableColumns} data={visible} isLoading={isLoading} compact showOverview={false} emptyTitle={search?'لا توجد نتائج مطابقة':'لا توجد سجلات بعد'} emptyDescription={search?'غيّر كلمات البحث أو امسح البحث لعرض السجلات.':'أضف أول سجل باستخدام زر الإضافة أعلى الشاشة.'}/></section>}
+    {isError?<ErrorState onRetry={()=>retry()}/>:<section className="sheet-panel"><Table page={Number(params.get('page'))||1} onPageChange={page=>change('page',String(page))} columns={tableColumns} data={visible} isLoading={isLoading} compact showOverview={false} emptyTitle={search?'لا توجد نتائج مطابقة':'لا توجد سجلات بعد'} emptyDescription={search?'غيّر كلمات البحث أو امسح البحث لعرض السجلات.':'أضف أول سجل باستخدام زر الإضافة أعلى الشاشة.'}/></section>}
   </div>;
 }

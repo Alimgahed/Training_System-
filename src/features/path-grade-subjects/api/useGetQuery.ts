@@ -4,7 +4,7 @@ import { getPathGradeSubject } from './get';
 export const usePathGradeSubject = (id: string | number) => {
   return useQuery({
     queryKey: ['path-grade-subject', id],
-    queryFn: () => getPathGradeSubject(id),
+    queryFn: ({ signal }) => getPathGradeSubject(id, signal),
     enabled: !!id,
   });
 };

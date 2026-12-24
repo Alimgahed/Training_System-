@@ -36,13 +36,14 @@ export function QualificationTypeList() {
       <Card>
         <RecordSearchToolbar search={search} onSearchChange={setSearch} count={filtered.length} loading={isLoading} />
         <Table
-          key={search}
+          resetKey={search}
           data={filtered}
           columns={columns}
           isLoading={isLoading}
           onRowClick={(row) => navigate('/qualification-types/' + row.id)}
           compact
-          emptyTitle="لا توجد أنواع المؤهلات"
+          emptyTitle={search.trim() ? 'لا توجد نتائج مطابقة' : 'لا توجد أنواع المؤهلات'}
+          emptyDescription={search.trim() ? 'جرّب اسمًا أو كودًا مختلفًا، أو امسح البحث.' : undefined}
           emptyIcon={<Database size={28} />}
         />
       </Card>
