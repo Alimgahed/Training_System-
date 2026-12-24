@@ -1,5 +1,5 @@
+@layer legacy {
 /* src/index.css — Enterprise Design System Tokens */
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
 
 :root {
   /* ═══════════════════════════════════════════
@@ -158,7 +158,7 @@ main h1 { text-wrap: balance; }
 main form { animation: fadeIn .22s ease both; }
 main form > div > div[style*="grid"] { align-items: start; }
 main form input[type="checkbox"], main form input[type="radio"] { accent-color: var(--color-primary); width: 18px; height: 18px; }
-@media (max-width: 700px) { main { padding: 16px !important; } main h1 { font-size: 26px !important; } main form > div > div[style*="grid"] { grid-template-columns: 1fr !important; } }
+
 
 a {
   color: var(--color-primary);
@@ -833,11 +833,11 @@ main .form-workspace-header, main .legacy-form-workspace > div:first-child { bor
 }
 .app-content .ui-card input[type="text"] {
   min-height: 44px;
-  border-color: #CCDCEC !important;
-  border-radius: 9px !important;
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
   color: #17375F;
 }
-.app-content .ui-card input[type="text"]:focus { border-color: #4D92C1 !important; box-shadow: 0 0 0 3px rgba(7,94,158,.12); }
+.app-content .ui-card input[type="text"]:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(7,94,158,.12); }
 
 @media (max-width: 760px) {
   .record-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1047,4 +1047,5 @@ main .form-workspace-header, main .legacy-form-workspace > div:first-child { bor
   }
   .catalog-list-card .catalog-list-toolbar > span { margin-inline-start: auto; }
   .catalog-list-card .ui-card__body > .ui-table-wrap { margin: 10px 0 0; }
+}
 }

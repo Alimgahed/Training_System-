@@ -8,7 +8,7 @@ export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElemen
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, error, options, isLoading, id, className, disabled, ...props }, ref) => {
+  ({ label, error, options, isLoading, id, className, disabled, 'aria-describedby': describedBy, ...props }, ref) => {
     const generatedId = useId();
     const selectId = id || generatedId;
     const errorId = error ? `${selectId}-error` : undefined;
@@ -20,12 +20,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           id={selectId}
           className={['ui-select', error ? 'is-invalid' : '', className].filter(Boolean).join(' ')}
           aria-invalid={Boolean(error)}
-          aria-describedby={errorId}
+          aria-describedby={[describedBy, errorId].filter(Boolean).join(' ') || undefined}
           disabled={isLoading || disabled}
           {...props}
         >
-          <option value="">{isLoading ? 'جاري التحميل...' : '-- اختر من القائمة --'}</option>
-          {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+          <option value="">{isLoading ? 'جاري التحميل...' : (options.find(option => option.value === '')?.label || '-- اختر من القائمة --')}</option>
+          {options.filter(option => option.value !== '').map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
         </select>
         {error && <span id={errorId} className="ui-field__error" role="alert">{error}</span>}
       </div>

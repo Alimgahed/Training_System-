@@ -1,5 +1,6 @@
-import { ReferenceActions } from '../../../shared/components/ReferenceActions';
-import { ClipboardList,Search } from 'lucide-react';
+import { useRecordSearch } from '../../../shared/hooks/useRecordSearch';
+import { RecordSearchToolbar } from '../../../shared/components/RecordSearchToolbar';
+import { ClipboardList } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '../../../shared/components/Card';
@@ -29,11 +30,7 @@ export function PerformanceEvaluationParticipantCategoryItemList() {
     { header: 'بند التقييم', accessor: (row: any) => row.performance_evaluation_item?.name || (row.performance_evaluation_item_id !== undefined ? `بند #${row.performance_evaluation_item_id}` : '—') },
   ];
 
-  const filtered = data?.filter((item: any) => {
-    if (!search) return true;
-    const s = search.toLowerCase();
-    return Object.values(item).some(v => String(v || '').toLowerCase().includes(s));
-  }) || [];
+  const filtered = useRecordSearch(data, search);
 
   if (isError) return <ErrorState onRetry={() => refetch()} />;
 
@@ -50,28 +47,13 @@ export function PerformanceEvaluationParticipantCategoryItemList() {
       />
 
       <Card>
-        <div className="record-search-toolbar" style={{ padding: 'var(--space-3) var(--space-4)', borderBottom: '1px solid var(--color-border)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', alignItems: 'end', gap: 'var(--space-3)' }}>
-          <Select label="نوع المشارك" value={participantType} onChange={(event) => setParticipantType(event.target.value)} isLoading={loadingTypes} options={[{ value: '', label: 'كل الأنواع' }, ...participantTypes.map((type: any) => ({ value: type.id ?? "", label: type.name || `نوع #${type.id}` }))]} />
-          <Select label="فئة التقييم" value={evaluationCategory} onChange={(event) => setEvaluationCategory(event.target.value)} isLoading={loadingCategories} options={[{ value: '', label: 'كل الفئات' }, ...evaluationCategories.map((category: any) => ({ value: category.id ?? "", label: category.name || `فئة #${category.id}` }))]} />
-          <div style={{ position: 'relative', flex: 1, maxWidth: '320px' }}>
-            <Search size={16} style={{ position: 'absolute', right: 'var(--space-3)', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-tertiary)' }} />
-            <input
-              type="text"
-              placeholder="بحث في السجلات..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{
-                width: '100%', padding: '8px 36px 8px 12px',
-                border: '1px solid var(--color-border)', borderRadius: 'var(--radius-sm)',
-                fontSize: 'var(--font-size-sm)', fontFamily: 'var(--font-family)',
-                outline: 'none', backgroundColor: 'var(--color-surface)',
-              }}
-            />
-          </div>
-          {!isLoading && <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{filtered.length} سجل</span>}
-          <ReferenceActions placement="toolbar" />
+        <div className="reference-filter-grid">
+          <Select label="نوع المشارك" value={participantType} onChange={event => setParticipantType(event.target.value)} isLoading={loadingTypes} options={[{ value: '', label: 'كل الأنواع' }, ...participantTypes.map(type => ({ value: type.id ?? '', label: type.name || `نوع #${type.id}` }))]} />
+          <Select label="فئة التقييم" value={evaluationCategory} onChange={event => setEvaluationCategory(event.target.value)} isLoading={loadingCategories} options={[{ value: '', label: 'كل الفئات' }, ...evaluationCategories.map(category => ({ value: category.id ?? '', label: category.name || `فئة #${category.id}` }))]} />
         </div>
+        <RecordSearchToolbar search={search} onSearchChange={setSearch} count={filtered.length} loading={isLoading} />
         <Table
+          key={`${search}:${participantType}:${evaluationCategory}`}
           data={filtered}
           columns={columns}
           isLoading={isLoading}

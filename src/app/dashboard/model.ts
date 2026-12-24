@@ -1,5 +1,4 @@
 import type { Course } from '../../features/courses/types';
-import type { Person } from '../../features/persons/types';
 import type { CourseSession } from '../../features/course-sessions/types';
 
 const dateFormatter = new Intl.DateTimeFormat('ar-EG', { dateStyle: 'medium' });
@@ -15,16 +14,26 @@ export function timeLabel(value?: string) {
   const date = new Date(`2000-01-01T${value}`);
   return Number.isNaN(date.getTime()) ? 'وقت غير محدد' : timeFormatter.format(date);
 }
-export function dashboardSummary(persons: Person[], courses: Course[], planned: Course[], sessions: CourseSession[], today: string) {
-  return {
-    coursesById: new Map(courses.map(course => [Number(course.id), course])),
-    todaysSessions: sessions.filter(session => String(session.session_date || '').slice(0, 10) === today)
-      .sort((a, b) => String(a.start_time || '99').localeCompare(String(b.start_time || '99'))),
-    upcomingCourses: planned.filter(course => !course.is_executed && (!course.starting_date || course.starting_date.slice(0, 10) >= today))
-      .sort((a, b) => (a.starting_date || '9999').localeCompare(b.starting_date || '9999')).slice(0, 5),
-    latestCourses: [...courses].sort((a, b) => Number(b.id || 0) - Number(a.id || 0)).slice(0, 6),
-    latestPersons: [...persons].sort((a, b) => Number(b.id || 0) - Number(a.id || 0)).slice(0, 6),
-    activePersons: persons.filter(person => person.is_active).length,
-    trainers: persons.filter(person => person.is_trainer).length,
-  };
+// Keep only the six displayed rows, preserving input order for equal IDs.
+export function recentRecords<T extends { id?: number }>(records: readonly T[]) {
+  const latest: T[] = [];
+  for (const record of records) {
+    const id = Number(record.id || 0);
+    if (latest.length === 6 && id <= Number(latest[5].id || 0)) continue;
+    let index = latest.length;
+    while (index && Number(latest[index - 1].id || 0) < id) index--;
+    latest.splice(index, 0, record);
+    if (latest.length > 6) latest.pop();
+  }
+  return latest;
+}
+
+export function sessionsToday(sessions: CourseSession[], today: string) {
+  return sessions.filter(session => String(session.session_date || '').slice(0, 10) === today)
+    .sort((a, b) => String(a.start_time || '99').localeCompare(String(b.start_time || '99')));
+}
+
+export function upcomingPlanned(planned: Course[], today: string) {
+  return planned.filter(course => !course.is_executed && (!course.starting_date || course.starting_date.slice(0, 10) >= today))
+    .sort((a, b) => (a.starting_date || '9999').localeCompare(b.starting_date || '9999')).slice(0, 5);
 }

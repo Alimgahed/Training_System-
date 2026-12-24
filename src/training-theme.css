@@ -1,3 +1,5 @@
+
+@layer legacy {
 /* Training platform visual identity. Loaded after legacy screen styles. */
 :root {
   --color-primary: #076e78;
@@ -291,4 +293,5 @@
   .app-shell .sheet-panel { padding: 6px 6px 0; }
   .app-shell .table-pagination { gap: 8px; }
   .app-shell .table-pagination > span:first-child { flex-basis: 100%; }
+}
 }

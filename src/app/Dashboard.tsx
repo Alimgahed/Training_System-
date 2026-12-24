@@ -1,13 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
+import { useCourseSessions } from '../features/course-sessions/api/useListQuery';
+import { useExecutedCourses } from '../features/courses/api/executedCourses';
+import { usePlannedCourses } from '../features/courses/api/plannedCourses';
+import { useCourses } from '../features/courses/api/useListQuery';
+import { usePersons } from '../features/persons/api/useListQuery';
+
 import { ArrowLeft,BookOpen,Calendar,CalendarClock,ChartNoAxesCombined,Layers,Zap,GraduationCap,RefreshCw,UserCheck,UserPlus,Users,UsersRound } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import type { Course } from '../features/courses/types';
 import type { Person } from '../features/persons/types';
 import type { CourseSession } from '../features/course-sessions/types';
-import { dashboardSummary, dayKey, dateLabel, timeLabel } from './dashboard/model';
+import { recentRecords, upcomingPlanned, sessionsToday, dayKey, dateLabel, timeLabel } from './dashboard/model';
 import './dashboard/dashboard.css';
 import { Link } from 'react-router-dom';
-import { apiClient } from '../core/api/apiClient';
+
 import { useAuthStore } from '../core/store/useAuthStore';
 import { Badge } from '../shared/components/Badge';
 import { Button } from '../shared/components/Button';
@@ -29,12 +34,12 @@ function DashboardLink({ to, children }: { to: string; children: ReactNode }) {
 }
 
 export function Dashboard() {
-  const { data: persons, isLoading: loadingPersons, isError: errorPersons, refetch: refetchPersons } = useQuery({ queryKey: ['persons'], queryFn: ({ signal }) => apiClient.get<Person[]>('/persons', { signal }).then((response) => response.data) });
-  const { data: courses, isLoading: loadingCourses, isError: errorCourses, refetch: refetchCourses } = useQuery({ queryKey: ['courses'], queryFn: ({ signal }) => apiClient.get<Course[]>('/courses', { signal }).then((response) => response.data) });
-  const { data: plannedCourses, isLoading: loadingPlanned, isError: errorPlanned, refetch: refetchPlanned } = useQuery({ queryKey: ['dashboard-planned-courses'], queryFn: ({ signal }) => apiClient.get<Course[]>('/get-planned-courses', { signal }).then((response) => response.data) });
-  const { data: executedCourses, isLoading: loadingExecuted, isError: errorExecuted, refetch: refetchExecuted } = useQuery({ queryKey: ['dashboard-executed-courses'], queryFn: ({ signal }) => apiClient.get<Course[]>('/get-executed-courses', { signal }).then((response) => response.data) });
+  const { data: persons, isLoading: loadingPersons, isError: errorPersons, refetch: refetchPersons } = usePersons();
+  const { data: courses, isLoading: loadingCourses, isError: errorCourses, refetch: refetchCourses } = useCourses();
+  const { data: plannedCourses, isLoading: loadingPlanned, isError: errorPlanned, refetch: refetchPlanned } = usePlannedCourses();
+  const { data: executedCourses, isLoading: loadingExecuted, isError: errorExecuted, refetch: refetchExecuted } = useExecutedCourses();
 
-  const { data: sessions, isLoading: loadingSessions, isError: errorSessions, refetch: refetchSessions } = useQuery({ queryKey: ['course-sessions'], queryFn: ({ signal }) => apiClient.get<CourseSession[]>('/course-sessions', { signal }).then((response) => response.data) });
+  const { data: sessions, isLoading: loadingSessions, isError: errorSessions, refetch: refetchSessions } = useCourseSessions();
 
   const username = useAuthStore((state) => state.username);
   const today = dayKey(new Date());
@@ -42,10 +47,12 @@ export function Dashboard() {
   const allCourses = courses || emptyCourses;
   const allPlanned = plannedCourses || emptyCourses;
   const allSessions = sessions || emptySessions;
-  const { coursesById, todaysSessions, upcomingCourses, latestCourses, latestPersons, activePersons } = useMemo(
-    () => dashboardSummary(allPersons, allCourses, allPlanned, allSessions, today),
-    [allPersons, allCourses, allPlanned, allSessions, today],
-  );
+  const coursesById = useMemo(() => new Map(allCourses.map(course => [Number(course.id), course])), [allCourses]);
+  const todaysSessions = useMemo(() => sessionsToday(allSessions, today), [allSessions, today]);
+  const upcomingCourses = useMemo(() => upcomingPlanned(allPlanned, today), [allPlanned, today]);
+  const latestCourses = useMemo(() => recentRecords(allCourses), [allCourses]);
+  const latestPersons = useMemo(() => recentRecords(allPersons), [allPersons]);
+  const activePersons = useMemo(() => allPersons.reduce((count, person) => count + Number(Boolean(person.is_active)), 0), [allPersons]);
   const stats = [
     { title: 'إجمالي الموظفين', value: allPersons.length, note: 'ضمن نطاق الشركة', icon: UsersRound, tone: 'blue', loading: loadingPersons, failed: errorPersons, retry: refetchPersons },
     { title: 'الموظفون النشطون', value: activePersons, note: 'حالة العمل الحالية', icon: UserCheck, tone: 'sky', loading: loadingPersons, failed: errorPersons, retry: refetchPersons },
@@ -56,6 +63,7 @@ export function Dashboard() {
   return <div className="dashboard">
     <header className="dashboard-welcome">
       <div className="dashboard-welcome-copy"><h1>مرحبًا بك، <bdi>{username || 'المستخدم'}</bdi></h1><h2>في منصة إدارة التدريب والتطوير</h2><p>إدارة فعّالة للتدريب، متابعة الموظفين، وتطوير الكفاءات.</p></div>
+      <Link className="enterprise-link-button enterprise-link-button--primary" to="/course-sessions"><CalendarClock size={18} aria-hidden="true" />جدول التدريب</Link>
     </header>
     <section className="dashboard-stats" aria-label="مؤشرات الموارد والتدريب">
       {stats.map(({ title, value, note, icon: Icon, tone, loading, failed, retry }) => <article className={`dashboard-stat dashboard-stat--${tone}`} key={title} aria-busy={loading}>
@@ -75,7 +83,7 @@ export function Dashboard() {
 
     <section className="dashboard-panels" id="dashboard-content" aria-label="ملخص النظام">
       <Card className="dashboard-courses" title="الدورات التدريبية" action={<DashboardLink to="/courses">عرض الكل</DashboardLink>}>
-        {loadingCourses ? <DashboardRowsSkeleton /> : errorCourses ? <div className="dashboard-empty-panel" role="alert"><strong>تعذر تحميل الدورات</strong><Button variant="outline" size="sm" onClick={() => refetchCourses()}><RefreshCw size={15} />إعادة المحاولة</Button></div> : <Table data={latestCourses} compact showOverview={false} columns={[{ header: 'اسم الدورة', accessor: (row) => row.id ? <Link to={`/courses/${row.id}`}>{row.name || `دورة #${row.id}`}</Link> : <strong>{row.name || 'دورة بدون رقم'}</strong> }, { header: 'تاريخ البداية', accessor: (row) => dateLabel(row.starting_date) }, { header: 'الحالة', accessor: (row) => row.is_executed ? <Badge variant="success">منفذة</Badge> : row.is_planned ? <Badge variant="warning">مخططة</Badge> : <Badge variant="neutral">غير محددة</Badge> }]} emptyTitle="لا توجد دورات مسجلة" emptyDescription="ستظهر هنا الدورات بعد إضافتها إلى النظام." emptyIcon={<GraduationCap size={30} />} />}
+        {loadingCourses ? <DashboardRowsSkeleton /> : errorCourses ? <div className="dashboard-empty-panel" role="alert"><strong>تعذر تحميل الدورات</strong><Button variant="outline" size="sm" onClick={() => refetchCourses()}><RefreshCw size={15} />إعادة المحاولة</Button></div> : <Table data={latestCourses} compact showOverview={false} hideSinglePagePagination columns={[{ header: 'اسم الدورة', accessor: (row) => row.id ? <Link to={`/courses/${row.id}`}>{row.name || `دورة #${row.id}`}</Link> : <strong>{row.name || 'دورة بدون رقم'}</strong> }, { header: 'تاريخ البداية', accessor: (row) => dateLabel(row.starting_date) }, { header: 'الحالة', accessor: (row) => row.is_executed ? <Badge variant="success">منفذة</Badge> : row.is_planned ? <Badge variant="warning">مخططة</Badge> : <Badge variant="neutral">غير محددة</Badge> }]} emptyTitle="لا توجد دورات مسجلة" emptyDescription="ستظهر هنا الدورات بعد إضافتها إلى النظام." emptyIcon={<GraduationCap size={30} />} />}
       </Card>
 
       <Card className="dashboard-today" title="الجلسات المجدولة اليوم" action={<DashboardLink to="/course-sessions">كل الجلسات</DashboardLink>}>
@@ -84,13 +92,13 @@ export function Dashboard() {
 
       <Card className="dashboard-indicators" title="مؤشرات التدريب" action={<ChartNoAxesCombined size={22} aria-hidden="true" />}>
         {loadingPlanned || loadingExecuted ? <DashboardRowsSkeleton rows={2} /> : errorPlanned || errorExecuted ? <div className="dashboard-empty-panel" role="alert"><strong>تعذر تحميل مؤشرات التدريب</strong><Button variant="outline" size="sm" onClick={() => { void refetchPlanned(); void refetchExecuted(); }}>إعادة المحاولة</Button></div> : <div className="dashboard-chart">
-          <div className="dashboard-donut" role="img" aria-label={`الدورات المخططة ${allPlanned.length}، الدورات المنفذة ${executedCourses?.length ?? 0}`} style={{ background: allPlanned.length + (executedCourses?.length ?? 0) ? `conic-gradient(#39a9ff 0 ${(allPlanned.length / (allPlanned.length + (executedCourses?.length ?? 0))) * 100}%, #16c784 0 100%)` : '#e3edf7' }}><div><strong>{allPlanned.length + (executedCourses?.length ?? 0)}</strong><span>إجمالي الدورات</span></div></div>
-          <div className="dashboard-chart-legend"><span><i className="is-executed" />منفذة <b>{executedCourses?.length ?? 0}</b></span><span><i />مخططة <b>{allPlanned.length}</b></span></div>
+          <div className="training-indicator"><span>الدورات المخططة</span><strong>{allPlanned.length.toLocaleString('ar-EG')}</strong><div className="training-indicator__track" aria-hidden="true"><span style={{width: `${allPlanned.length / Math.max(1, allPlanned.length, executedCourses?.length ?? 0) * 100}%`}} /></div></div>
+          <div className="training-indicator"><span>الدورات المنفذة</span><strong>{(executedCourses?.length ?? 0).toLocaleString('ar-EG')}</strong><div className="training-indicator__track is-executed" aria-hidden="true"><span style={{width: `${(executedCourses?.length ?? 0) / Math.max(1, allPlanned.length, executedCourses?.length ?? 0) * 100}%`}} /></div></div>
         </div>}
       </Card>
 
       <Card className="dashboard-people" title="أحدث الموظفين" action={<DashboardLink to="/persons">عرض الموظفين</DashboardLink>}>
-        {loadingPersons ? <DashboardRowsSkeleton /> : errorPersons ? <div className="dashboard-empty-panel" role="alert"><strong>تعذر تحميل الموظفين</strong><Button variant="outline" size="sm" onClick={() => refetchPersons()}><RefreshCw size={15} />إعادة المحاولة</Button></div> : <Table data={latestPersons} compact showOverview={false} columns={[{ header: 'الكود', accessor: (row) => <span className="people-code">{row.code || '—'}</span> }, { header: 'اسم الموظف', accessor: (row) => row.id ? <Link to={`/persons/${row.id}`}>{row.name || 'بدون اسم'}</Link> : <strong>{row.name || 'بدون اسم'}</strong> }, { header: 'الحالة', accessor: (row) => row.is_active ? <Badge variant="success">نشط</Badge> : <Badge variant="danger">غير نشط</Badge> }]} emptyTitle="لا توجد بيانات موظفين" emptyDescription="أضف الموظفين لبدء إدارة البرامج التدريبية." emptyIcon={<Users size={30} />} />}
+        {loadingPersons ? <DashboardRowsSkeleton /> : errorPersons ? <div className="dashboard-empty-panel" role="alert"><strong>تعذر تحميل الموظفين</strong><Button variant="outline" size="sm" onClick={() => refetchPersons()}><RefreshCw size={15} />إعادة المحاولة</Button></div> : <Table data={latestPersons} compact showOverview={false} hideSinglePagePagination columns={[{ header: 'الكود', accessor: (row) => <span className="people-code">{row.code || '—'}</span> }, { header: 'اسم الموظف', accessor: (row) => row.id ? <Link to={`/persons/${row.id}`}>{row.name || 'بدون اسم'}</Link> : <strong>{row.name || 'بدون اسم'}</strong> }, { header: 'الحالة', accessor: (row) => row.is_active ? <Badge variant="success">نشط</Badge> : <Badge variant="danger">غير نشط</Badge> }]} emptyTitle="لا توجد بيانات موظفين" emptyDescription="أضف الموظفين لبدء إدارة البرامج التدريبية." emptyIcon={<Users size={30} />} />}
       </Card>
 
       <Card className="dashboard-upcoming" title="الدورات القادمة" action={<DashboardLink to="/courses">خطة التدريب</DashboardLink>}>

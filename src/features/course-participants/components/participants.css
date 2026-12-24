@@ -1,3 +1,5 @@
+
+@layer legacy {
 .participation-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
 .participation-metrics article { display:flex; gap:16px; align-items:center; padding:20px; border:1px solid var(--color-border); background:var(--color-surface); border-radius:12px; }
 .participation-metrics svg { color:var(--color-primary); flex-shrink:0; }
@@ -19,3 +21,4 @@
 @media(max-width:620px) { .participation-cards,.participation-metrics { grid-template-columns:1fr; } .participation-metrics article { padding:16px; } }
 @media(prefers-reduced-motion:reduce) { .participation-value-skeleton { animation:none; } }
 @media(max-width:620px) { .participation-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .participation-metrics article { display:block; padding:12px; } .participation-metrics article > svg { display:none; } .participation-metrics h2 { font-size:12px; line-height:1.6; min-height:58px; } }
+}

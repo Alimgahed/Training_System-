@@ -1,3 +1,5 @@
+
+@layer legacy {
 .clients-page { display:grid; gap:24px; min-width:0; }
 .clients-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
 .clients-heading h1 { margin:0; font-size:28px; color:var(--color-text-primary); }
@@ -26,3 +28,4 @@
 .client-detail-skeleton > div { height:48px; border-radius:4px; background:linear-gradient(90deg,var(--color-border-light),var(--color-border),var(--color-border-light)); background-size:200% 100%; animation:shimmer 1.5s ease-in-out infinite; }
 @media(max-width:620px) { .clients-heading { flex-wrap:wrap; } .client-details,.client-detail-skeleton { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .client-detail-skeleton > div { animation:none; } }
+}

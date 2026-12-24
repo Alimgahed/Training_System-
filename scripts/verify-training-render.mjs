@@ -47,3 +47,8 @@ assert.ok(!populated.includes('TRN-'));
 assert.ok(populated.includes('عدد المشاركين'));
 assert.ok(!populated.includes('0 مشارك'));
 console.log('PASS: API-backed course table, 20-row pagination, lookup names, empty state and no invented codes or imagery.');
+
+const large = render(Array.from({length: 20000}, (_, id) => ({id, name: 'دورة تجريبية'})));
+assert.equal((large.match(/<tr/g)||[]).length, 21);
+assert.ok(large.includes('aria-label="رقم الصفحة"'));
+assert.ok(!populated.includes('aria-label="رقم الصفحة"'));

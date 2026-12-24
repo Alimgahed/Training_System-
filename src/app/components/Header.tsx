@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut,Menu,RotateCw,Search,X } from 'lucide-react';
-import { useMemo,useRef,useState } from 'react';
+import { useEffect,useMemo,useRef,useState } from 'react';
 import { Link,useLocation,useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../core/store/useAuthStore';
 import { menuGroups } from './Sidebar';
@@ -17,9 +17,23 @@ export function Header({ onMenuToggle, menuOpen }: HeaderProps) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const searchRegion = useRef<HTMLDivElement>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const closeSearch = () => { setSearch(''); setSearchOpen(false); searchTrigger.current?.focus(); };
   const searchInput = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (!searchRegion.current?.contains(event.target as Node)) setSearchOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
   const activePage = navItems.find((item) => item.path === pathname || (item.path !== '/' && pathname.startsWith(`${item.path}/`)));
   const matches = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('ar');
@@ -35,14 +49,23 @@ export function Header({ onMenuToggle, menuOpen }: HeaderProps) {
       <div className="app-header__titles"><strong>نظام الموارد والتدريب</strong><span>{activePage?.name || 'لوحة التحكم'}</span></div>
     </div>
     <div className="app-header__tools">
-      <div className={`global-search ${searchOpen ? 'is-open' : ''}`}>
-        <button type="button" aria-label="فتح البحث" onClick={() => { setSearchOpen(true); searchInput.current?.focus(); }}><Search size={18} aria-hidden="true" /></button>
-        <input ref={searchInput} aria-label="البحث في شاشات النظام" placeholder="ابحث عن شاشة..." value={search} onChange={(event) => setSearch(event.target.value)} onFocus={() => setSearchOpen(true)} onKeyDown={(event) => { if (event.key === 'Enter') goToFirstMatch(); if (event.key === 'Escape') { setSearch(''); setSearchOpen(false); } }} />
-        {searchOpen && <button type="button" aria-label="إغلاق البحث" onClick={() => { setSearch(''); setSearchOpen(false); }}><X size={16} /></button>}
-        {searchOpen && matches.length > 0 && <div className="global-search__results" aria-label="نتائج البحث">{matches.map((item) => <Link key={item.path} to={item.path} onClick={() => { setSearch(''); setSearchOpen(false); }}>{item.name}</Link>)}</div>}
-        {searchOpen && search.trim() && matches.length === 0 && <div className="global-search__results" role="status">لا توجد شاشة مطابقة. جرّب اسماً آخر.</div>}
+      <div ref={searchRegion} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false); }} onKeyDown={event => {
+        if (event.key === 'Escape') { event.preventDefault(); closeSearch(); }
+        if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+        const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>('.global-search__results a'));
+        if (!links.length) return;
+        event.preventDefault();
+        const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+        const next = index < 0 ? (event.key === 'ArrowDown' ? 0 : links.length - 1) : (index + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+        links[next]?.focus();
+      }} className={`global-search ${searchOpen ? 'is-open' : ''}`}>
+        <button ref={searchTrigger} type="button" aria-label="فتح البحث" aria-expanded={searchOpen} aria-controls="navigation-search-results" onClick={() => { setSearchOpen(true); searchInput.current?.focus(); }}><Search size={18} aria-hidden="true" /></button>
+        <input ref={searchInput} aria-label="البحث في شاشات النظام" placeholder="ابحث عن شاشة..." value={search} onChange={(event) => setSearch(event.target.value)} onFocus={() => setSearchOpen(true)} onKeyDown={(event) => { if (event.key === 'Enter') goToFirstMatch(); if (event.key === 'Escape') { event.preventDefault(); closeSearch(); } }} />
+        {searchOpen && <button type="button" aria-label="إغلاق البحث" onClick={closeSearch}><X size={16} /></button>}
+        {searchOpen && matches.length > 0 && <div id="navigation-search-results" className="global-search__results" aria-label="نتائج البحث">{matches.map((item) => <Link key={item.path} to={item.path} onClick={() => { setSearch(''); setSearchOpen(false); }}>{item.name}</Link>)}</div>}
+        {searchOpen && search.trim() && matches.length === 0 && <div id="navigation-search-results" className="global-search__results" role="status">لا توجد شاشة مطابقة. جرّب اسماً آخر.</div>}
       </div>
-      <button className="app-header__icon-button" aria-label="تحديث بيانات الشاشة" title="تحديث البيانات" onClick={() => queryClient.invalidateQueries()}><RotateCw size={19} /></button>
+      <button className="app-header__icon-button" aria-label="تحديث بيانات الشاشة" title="تحديث البيانات" disabled={refreshing} aria-busy={refreshing} onClick={async () => { setRefreshing(true); try { await queryClient.refetchQueries({ type: 'active' }, { cancelRefetch: false }); } finally { setRefreshing(false); } }}><RotateCw size={19} /></button>
       <span className="app-header__divider" />
       <div className="app-user"><span className="app-user__avatar" aria-hidden="true">{username?.slice(0, 2).toUpperCase() || 'م'}</span><span className="app-user__copy"><strong>{username || 'المستخدم'}</strong><small>حساب النظام</small></span></div>
       <button className="app-header__icon-button app-header__logout" aria-label="تسجيل الخروج" title="تسجيل الخروج" onClick={logout}><LogOut size={18} /></button>

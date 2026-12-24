@@ -1,6 +1,7 @@
+import { LinkButton } from '../../../shared/components/LinkButton';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link,useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../../core/api/apiClient';
@@ -144,9 +145,7 @@ export function PersonCreate() {
           <h1 style={{ margin: '0 0 8px 0', fontSize: '24px', color: 'var(--color-text-primary)' }}>{id ? 'تعديل بيانات الموظف' : 'إضافة موظف / متدرب جديد'}</h1>
           <p style={{ margin: 0, color: 'var(--color-text-secondary)', fontSize: '14px' }}>قم بإدخال البيانات الأساسية للموظف وحالته الوظيفية والتدريبية.</p>
         </div>
-        <Link to="/persons">
-          <Button variant="outline">العودة للقائمة</Button>
-        </Link>
+        <LinkButton to="/persons" variant="outline">العودة للقائمة</LinkButton>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -200,9 +199,7 @@ export function PersonCreate() {
           </Card>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
-            <Link to="/persons">
-              <Button type="button" variant="ghost">إلغاء</Button>
-            </Link>
+            <LinkButton to="/persons" variant="ghost">إلغاء</LinkButton>
             <Button type="submit" isLoading={mutation.isPending}>حفظ بيانات الموظف</Button>
           </div>
 

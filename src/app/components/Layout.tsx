@@ -17,16 +17,21 @@ export function Layout() {
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
   }, []);
+  useEffect(() => {
+    const main = document.getElementById('main-content');
+    main?.scrollTo({ top: 0 });
+  }, [pathname]);
   const closeNav = useCallback(() => setMobileNavOpen(false), []);
   return (
     <div className={`app-shell ${!desktopNavOpen ? 'is-sidebar-collapsed' : ''}`} data-visual={moduleVisual(pathname)}>
       <a className="skip-to-content" href="#main-content">تجاوز إلى المحتوى الرئيسي</a>
       <Sidebar isOpen={mobileNavOpen} onClose={closeNav} />
-      <div className="app-main">
+      <div className="app-main" inert={isMobile && mobileNavOpen}>
         <Header menuOpen={isMobile ? mobileNavOpen : desktopNavOpen} onMenuToggle={() => isMobile ? setMobileNavOpen((open) => !open) : setDesktopNavOpen((open) => !open)} />
         <main className="app-content" id="main-content" tabIndex={-1}>
+          <div className="app-content__inner">
           {!/^\/(countries|courses|departments|documentation-types|documentations|evaluation-types|governorates|grades)\/[^/]+$/.test(pathname) && <ReferenceActions />}
-          <div className="app-content__inner"><Suspense fallback={<div className="route-loading" aria-live="polite" aria-busy="true"><LoadingSkeleton variant="detail" /></div>}><Outlet /></Suspense></div>
+          <Suspense fallback={<div className="route-loading" aria-live="polite" aria-busy="true"><LoadingSkeleton variant="detail" /></div>}><Outlet /></Suspense></div>
         </main>
       </div>
     </div>

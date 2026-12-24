@@ -26,30 +26,30 @@ registerHooks({
   },
 });
 const { Dashboard } = await import('../src/app/Dashboard.tsx');
-const { dashboardSummary, dateLabel, timeLabel, dayKey } = await import('../src/app/dashboard/model.ts');
+const { recentRecords, sessionsToday, upcomingPlanned, dateLabel, timeLabel, dayKey } = await import('../src/app/dashboard/model.ts');
 const today = dayKey(new Date());
 const courses = [{id:1,name:'دورة اختبار',starting_date:today,is_planned:true}, {id:2,name:'منفذة',starting_date:today,is_executed:true}, {id:3,name:'غير مؤرخة'}];
 const people = [{id:12,name:'موظف اختبار',is_active:true,is_trainer:true}];
-const summary = dashboardSummary(people, courses, courses, [{id:4,course_id:1,session_date:today,start_time:'09:00:00'}],today);
-assert.deepEqual(summary.upcomingCourses.map(c=>c.id), [1,3]);
+assert.deepEqual(upcomingPlanned(courses, today).map(c=>c.id), [1,3]);
 assert.deepEqual(courses.map(c=>c.id),[1,2,3], 'Query data must not be reordered');
-assert.equal(summary.activePersons,1);
-assert.equal(summary.trainers,1);
-assert.equal(summary.todaysSessions.length,1);
+const rows = Array.from({length:100000}, (_,i)=>({id:(i*7919)%50000, index:i}));
+assert.deepEqual(recentRecords(rows), [...rows].sort((a,b)=>b.id-a.id).slice(0,6));
+assert.equal(sessionsToday([{id:4,course_id:1,session_date:today,start_time:'09:00:00'}],today).length,1);
 assert.equal(dateLabel('bad date'),'موعد غير محدد');
 assert.equal(timeLabel('bad time'),'وقت غير محدد');
 function render(mode) {
  const client = new QueryClient({defaultOptions:{queries:{retry:false,staleTime:Infinity}}});
  if(mode !== 'loading') {
-  for(const key of ['persons','courses','dashboard-planned-courses','dashboard-executed-courses','course-participants','course-sessions']) client.setQueryData([key],[]);
+  for(const key of ['persons','courses','course-participants','course-sessions']) client.setQueryData([key],[]);
+  for(const key of ['planned-courses','executed-courses']) client.setQueryData([key,{}],[]);
  }
  if(mode === 'populated') {
   client.setQueryData(['persons'],people);
   client.setQueryData(['courses'],courses);
-  client.setQueryData(['dashboard-planned-courses'],courses);
+  client.setQueryData(['planned-courses',{}],courses);
   client.setQueryData(['course-sessions'],[{id:4,course_id:1,session_date:today,start_time:'bad time'}]);
  }
- if(mode === 'error') client.getQueryCache().find({queryKey:['dashboard-executed-courses']}).setState({status:'error',error:new Error('synthetic test failure')});
+ if(mode === 'error') client.getQueryCache().find({queryKey:['executed-courses',{}]}).setState({status:'error',error:new Error('synthetic test failure')});
  const html=renderToStaticMarkup(React.createElement(QueryClientProvider,{client},React.createElement(MemoryRouter,{},React.createElement(Dashboard))));
  client.clear();
  return html;

@@ -15,9 +15,7 @@ interface EmptyStateProps {
 export const EmptyState: React.FC<EmptyStateProps> = ({ icon, title, description, actionLabel, onAction, actionHref }) => {
   const actionButton = actionLabel && (
     actionHref ? (
-      <Link to={actionHref}>
-        <Button>{actionLabel}</Button>
-      </Link>
+      <Link className="enterprise-link-button enterprise-link-button--primary" to={actionHref}>{actionLabel}</Link>
     ) : onAction ? (
       <Button onClick={onAction}>{actionLabel}</Button>
     ) : null

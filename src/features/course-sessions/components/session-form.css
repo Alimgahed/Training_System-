@@ -1,3 +1,5 @@
+
+@layer legacy {
 .session-editor {width:100%;max-width:800px;display:grid;gap:var(--space-5);}
 .session-editor-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-5);padding:var(--space-5);}
 .session-editor-wide {grid-column:1 / -1;}
@@ -5,3 +7,4 @@
 .session-editor .enterprise-skeleton--fields {grid-template-columns:repeat(2,minmax(0,1fr));}
 .session-editor .enterprise-skeleton-row:nth-child(-n+2) {grid-column:1 / -1;}
 @media(max-width:600px){.session-editor-fields {grid-template-columns:1fr;padding:var(--space-3);}.session-editor .enterprise-skeleton--fields {grid-template-columns:1fr;}}
+}

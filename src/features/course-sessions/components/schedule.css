@@ -1,3 +1,5 @@
+
+@layer legacy {
 .schedule-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);}
 .schedule-metrics article {padding:var(--space-5);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);}
 .schedule-metrics h2 {margin:0 0 8px;font-size:var(--font-size-sm);font-weight:500;color:var(--color-text-secondary);}
@@ -13,3 +15,4 @@
 .schedule-pagination {display:flex;justify-content:center;align-items:center;gap:var(--space-4);}
 @media(max-width:600px){.schedule-metrics {gap:8px;}.schedule-metrics article {padding:12px 8px;}.schedule-metrics h2 {font-size:12px;}.schedule-agenda li {grid-template-columns:42px minmax(0,1fr);gap:12px;padding:16px;}.schedule-time {grid-column:2;font-size:14px;}.schedule-date-mark {padding:8px 2px;}.schedule-pagination {gap:8px;font-size:13px;}}
 @media(prefers-reduced-motion:reduce){.schedule-metric-shimmer{animation:none;}}
+}

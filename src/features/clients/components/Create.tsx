@@ -1,6 +1,7 @@
+import { LinkButton } from '../../../shared/components/LinkButton';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link,useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
@@ -31,7 +32,7 @@ export function ClientCreate() {
     <div className="legacy-form-workspace" style={{ padding: '30px', maxWidth: '800px', margin: '40px auto', backgroundColor: '#fdfdfd', borderRadius: '12px', boxShadow: '0 8px 30px rgba(0,0,0,0.1)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '30px', borderBottom: '2px solid #eaeaea', paddingBottom: '15px' }}>
         <h2 style={{ color: '#2c3e50', margin: 0 }}>إضافة Client جديد</h2>
-        <Link to="/clients"><Button>العودة للقائمة</Button></Link>
+        <LinkButton to="/clients">العودة للقائمة</LinkButton>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>

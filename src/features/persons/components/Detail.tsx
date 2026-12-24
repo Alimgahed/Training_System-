@@ -1,4 +1,6 @@
-import { Link, useParams } from 'react-router-dom';
+import { InfoField } from '../../../shared/components/InfoField';
+import { LinkButton } from '../../../shared/components/LinkButton';
+import { useParams } from 'react-router-dom';
 import { Badge } from '../../../shared/components/Badge';
 import { Card } from '../../../shared/components/Card';
 import { ErrorState } from '../../../shared/components/ErrorState';
@@ -6,27 +8,21 @@ import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton';
 import { PageHeader } from '../../../shared/components/PageHeader';
 import { usePerson } from '../api/useGetQuery';
 
-const InfoField = ({ label, value }: { label: string, value: any }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>{label}</span>
-    <span style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-primary)' }}>{value || '—'}</span>
-  </div>
-);
 
 const relationName = (relation?: { name?: string | null } | null, fallback?: any) => relation?.name || fallback || '—';
 const displayDate = (value?: string | null) => value ? value.slice(0, 10) : '—';
 
 export function PersonDetail() {
   const { id } = useParams<{ id: string }>();
-  const { data: person, isLoading, isError, error } = usePerson(id || '');
+  const { data: person, isLoading, isError, error, refetch } = usePerson(id || '');
 
   if (isLoading) return <LoadingSkeleton variant="detail" />;
-  if (isError) return <ErrorState error={error as Error} />;
+  if (isError) return <ErrorState error={error as Error} onRetry={() => refetch()} />;
   if (!person) return <ErrorState error={new Error("Person not found")} />;
 
   const actions = (
-    <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-      <Link to={`/persons/${id}/edit`}>تعديل بيانات الموظف</Link>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}>
+      <LinkButton variant="outline" to={`/persons/${id}/edit`}>تعديل بيانات الموظف</LinkButton>
       {person.is_active ? <Badge variant="success">نشط</Badge> : <Badge variant="danger">غير نشط</Badge>}
       {person.is_trainer && <Badge variant="info">مدرب</Badge>}
     </div>

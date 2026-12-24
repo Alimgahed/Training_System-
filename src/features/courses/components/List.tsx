@@ -29,12 +29,12 @@ export function CourseList() {
   const courses = data ?? EMPTY_COURSES;
   const visible = useMemo(() => filterCourses(courses, { query:deferredQuery, status, subject, sort }), [courses, deferredQuery, status, subject, sort]);
   const reset = () => setParams({}, {replace:true});
-  const stats = [
+  const stats = useMemo(() => [
     { label: 'إجمالي الدورات', value: courses.length, icon: BookOpen, tone: 'blue' },
     { label: 'الدورات المخططة', value: courses.filter(c => c.is_planned && !c.is_executed).length, icon: CalendarDays, tone: 'purple' },
     { label: 'الدورات المنفذة', value: courses.filter(c => c.is_executed).length, icon: CheckCircle2, tone: 'green' },
     { label: 'إجمالي المشاركين', value: courses.every(c => c.number_of_internal_participants != null && c.number_of_external_participants != null) ? courses.reduce((sum, c) => sum + Number(c.number_of_internal_participants) + Number(c.number_of_external_participants), 0) : null, icon: Users, tone: 'gold' },
-  ];
+  ], [courses]);
   const columns: Column<Course>[] = [
     { header: 'رقم الدورة', accessor: row => <bdi>{row.id ?? '—'}</bdi>, width: '90px' },
     { header: 'كود الدورة', accessor: row => <bdi>{row.code ?? '—'}</bdi> },

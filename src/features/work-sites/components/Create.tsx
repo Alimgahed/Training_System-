@@ -1,6 +1,7 @@
+import { LinkButton } from '../../../shared/components/LinkButton';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useReferenceForm as useForm, useReferenceMutation } from '../../../shared/components/ReferenceEditor';
-import { Link,useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '../../../shared/components/Button';
 import { Input } from '../../../shared/components/Input';
@@ -35,7 +36,7 @@ export function WorkSiteCreate() {
     <div className="legacy-form-workspace" style={{ padding: '30px', maxWidth: '800px', margin: '40px auto', backgroundColor: '#fdfdfd', borderRadius: '12px', boxShadow: '0 8px 30px rgba(0,0,0,0.1)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '30px', borderBottom: '2px solid #eaeaea', paddingBottom: '15px' }}>
         <h1>بيانات موقع العمل</h1>
-        <Link to="/work-sites"><Button>العودة للقائمة</Button></Link>
+        <LinkButton to="/work-sites">العودة للقائمة</LinkButton>
       </div>
 
       {mutation.isError && <p role="alert" className="user-feedback is-error">تعذر الحفظ. راجع البيانات والصلاحيات ثم حاول مجدداً.</p>}

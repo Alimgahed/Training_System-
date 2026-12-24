@@ -1,11 +1,15 @@
+import { Link } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation,useQuery,useQueryClient } from '@tanstack/react-query';
 import { CalendarDays,KeyRound,LockKeyhole,LogOut,RotateCcw,Search,ShieldCheck,UserPlus,UsersRound } from 'lucide-react';
-import { useMemo,useState } from 'react';
+import { useDeferredValue,useMemo,useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useAuthStore } from '../../../core/store/useAuthStore';
 import { Button } from '../../../shared/components/Button';
+import { Pagination } from '../../../shared/components/Pagination';
+import { ErrorState } from '../../../shared/components/ErrorState';
+import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton';
 import { Input } from '../../../shared/components/Input';
 import { Select } from '../../../shared/components/Select';
 import { usePersons } from '../../persons/api/useListQuery';
@@ -36,27 +40,33 @@ export function UserManagement() {
   const [error, setError] = useState('');
   const [resetTarget, setResetTarget] = useState<number | null>(null);
   const [resetPassword, setResetPassword] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [userSearch, setUserSearch] = useState('');
   const [groupFilter, setGroupFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const { data: users = [], isLoading: loadingUsers } = useQuery({ queryKey: ['users'], queryFn: getUsers });
-  const { data: groups = [], isLoading: loadingGroups } = useQuery({ queryKey: ['allowed-groups'], queryFn: getAllowedGroups });
-  const { data: persons = [], isLoading: loadingPersons } = usePersons();
+  const { data: users = [], isLoading: loadingUsers, isError: usersError, refetch: retryUsers } = useQuery({ queryKey: ['users'], queryFn: getUsers });
+  const { data: groups = [], isLoading: loadingGroups, isError: groupsError, refetch: retryGroups } = useQuery({ queryKey: ['allowed-groups'], queryFn: getAllowedGroups });
+  const { data: persons = [], isLoading: loadingPersons, isError: personsError, refetch: retryPersons } = usePersons();
 
   const availablePeople = useMemo(
-    () => persons.filter((person: any) => !person.user_name && !users.some((user) => user.id === person.id)),
+    () => { const userIds = new Set(users.map(user => user.id)); return persons.filter(person => !person.user_name && !userIds.has(person.id!)); },
     [persons, users],
   );
   const groupNames = useMemo(() => new Map(groups.map((group) => [group.id, group.name])), [groups]);
+  const deferredSearch = useDeferredValue(userSearch);
   const visibleUsers = useMemo(() => {
-    const normalizedSearch = userSearch.trim().toLocaleLowerCase('ar');
+    const normalizedSearch = deferredSearch.trim().toLocaleLowerCase('ar');
     return users.filter((user) => {
       const matchesSearch = !normalizedSearch || `${user.name || ''} ${user.username} ${user.code || ''}`.toLocaleLowerCase('ar').includes(normalizedSearch);
       const matchesGroup = groupFilter === 'all' || String(user.group_id ?? '') === groupFilter;
       const matchesStatus = statusFilter === 'all' || (statusFilter === 'active' ? user.is_active : !user.is_active);
       return matchesSearch && matchesGroup && matchesStatus;
     });
-  }, [groupFilter, statusFilter, userSearch, users]);
+  }, [groupFilter, statusFilter, deferredSearch, users]);
+
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(visibleUsers.length / pageSize)));
+  const pageUsers = visibleUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const registerForm = useForm<RegisterValues>({ resolver: zodResolver(registerSchema) });
   const changeForm = useForm<PasswordValues>({ resolver: zodResolver(passwordSchema) });
@@ -87,7 +97,7 @@ export function UserManagement() {
 
   return (
     <div className="user-admin-page">
-      <nav className="people-breadcrumb"><a href="/">الرئيسية</a><span>‹</span><span>الموارد البشرية</span><span>‹</span><strong>إدارة الحسابات</strong></nav>
+      <nav className="people-breadcrumb"><Link to="/">الرئيسية</Link><span>‹</span><span>الموارد البشرية</span><span>‹</span><strong>إدارة الحسابات</strong></nav>
       <header className="user-admin-hero">
         <div className="user-admin-hero__copy"><p>إدارة الحسابات</p><h1>إدارة حسابات المستخدمين</h1><span>إنشاء حسابات الموظفين وإدارة الصلاحيات وكلمات المرور.</span></div>
         <div className="user-admin-hero__tools">
@@ -108,9 +118,10 @@ export function UserManagement() {
             <Input label="كلمة المرور المؤقتة *" type="password" autoComplete="new-password" error={registerForm.formState.errors.password?.message} {...registerForm.register('password')} />
             <Select label="مجموعة الصلاحيات *" error={registerForm.formState.errors.group_id?.message} isLoading={loadingGroups}
               options={groups.map((group) => ({ value: group.id ?? "", label: group.name }))} {...registerForm.register('group_id')} />
-            <Button type="submit" isLoading={createMutation.isPending}><UserPlus size={18} />إنشاء الحساب</Button>
+            <Button type="submit" disabled={usersError || groupsError || personsError || loadingUsers || loadingGroups || loadingPersons} isLoading={createMutation.isPending}><UserPlus size={18} />إنشاء الحساب</Button>
           </form>
-          {!loadingPersons && !loadingUsers && availablePeople.length === 0 && <p className="user-form-hint">كل الموظفين الموجودين لديهم حسابات مسجلة بالفعل.</p>}
+          {(groupsError || personsError) && <ErrorState title="تعذر تحميل خيارات إنشاء الحساب" onRetry={() => { void retryGroups(); void retryPersons(); }} />}
+          {!personsError && !usersError && !loadingPersons && !loadingUsers && availablePeople.length === 0 && <p className="user-form-hint">كل الموظفين الموجودين لديهم حسابات مسجلة بالفعل.</p>}
         </section>
 
         <section className="user-admin-card user-password-card">
@@ -123,15 +134,15 @@ export function UserManagement() {
         </section>
 
         <section className="user-admin-card user-list-card">
-          <header className="user-list-heading"><span><UsersRound size={22} /></span><div><h2>المستخدمون المسجلون</h2><p>جميع حسابات المستخدمين في النظام</p></div><strong className="user-count">{visibleUsers.length} <small>من {users.length}</small></strong></header>
+          <header className="user-list-heading"><span><UsersRound size={22} /></span><div><h2>المستخدمون المسجلون</h2><p>جميع حسابات المستخدمين في النظام</p></div><strong className="user-count">{loadingUsers ? '…' : usersError ? '—' : <>{visibleUsers.length} <small>من {users.length}</small></>}</strong></header>
           <div className="user-list-toolbar">
-            <label className="user-list-search"><span className="visually-hidden">البحث في المستخدمين</span><Search size={18} aria-hidden="true" /><input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="البحث عن مستخدم، رقم موظف..." /></label>
-            <label className="user-list-filter"><span className="visually-hidden">تصفية حسب مجموعة الصلاحيات</span><ShieldCheck size={16} aria-hidden="true" /><select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)}><option value="all">جميع المجموعات</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
-            <label className="user-list-filter"><span className="visually-hidden">تصفية حسب حالة الحساب</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="all">جميع الحالات</option><option value="active">نشط</option><option value="inactive">غير نشط</option></select></label>
+            <label className="user-list-search"><span className="visually-hidden">البحث في المستخدمين</span><Search size={18} aria-hidden="true" /><input value={userSearch} onChange={(event) => { setUserSearch(event.target.value); setPage(1); }} placeholder="البحث عن مستخدم، رقم موظف..." /></label>
+            <label className="user-list-filter"><span className="visually-hidden">تصفية حسب مجموعة الصلاحيات</span><ShieldCheck size={16} aria-hidden="true" /><select value={groupFilter} onChange={(event) => { setGroupFilter(event.target.value); setPage(1); }}><option value="all">جميع المجموعات</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
+            <label className="user-list-filter"><span className="visually-hidden">تصفية حسب حالة الحساب</span><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="all">جميع الحالات</option><option value="active">نشط</option><option value="inactive">غير نشط</option></select></label>
           </div>
-          {loadingUsers ? <p className="user-form-hint">جارٍ تحميل الحسابات...</p> : visibleUsers.length ? (
+          {usersError ? <ErrorState title="تعذر تحميل الحسابات" onRetry={() => retryUsers()} /> : loadingUsers ? <LoadingSkeleton variant="table" rows={5} /> : visibleUsers.length ? (
             <div className="users-table-wrap"><table className="users-table"><thead><tr><th>المستخدم</th><th>اسم الدخول</th><th>المجموعة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
-              {visibleUsers.map((user, index) => <tr key={user.id}>
+              {pageUsers.map((user, index) => <tr key={user.id}>
                 <td><span className="user-row-person"><span className="user-row-avatar" aria-hidden="true">{(user.name || user.username).trim().slice(0, 1)}</span><span><strong>{user.name || 'بدون اسم'}</strong><small>{user.code || `#${user.id}`}</small></span></span></td>
                 <td dir="ltr">{user.username}</td><td><span className="user-group-name">{groupNames.get(user.group_id ?? -1) || 'بدون مجموعة'}</span></td>
                 <td><span className={`user-status ${user.is_active ? 'active' : 'inactive'}`}>{user.is_active ? 'نشط' : 'غير نشط'}</span></td>
@@ -139,6 +150,7 @@ export function UserManagement() {
               </tr>)}
             </tbody></table></div>
           ) : <p className="user-form-hint user-no-match">{users.length ? 'لا توجد حسابات مطابقة للبحث أو عوامل التصفية.' : 'لا توجد حسابات مستخدمين متاحة للعرض.'}</p>}
+          {!usersError && !loadingUsers && visibleUsers.length > 0 && <Pagination total={visibleUsers.length} page={currentPage} pageSize={pageSize} onPageChange={setPage} onPageSizeChange={size => { setPageSize(size); setPage(1); }} />}
         </section>
       </div>
     </div>

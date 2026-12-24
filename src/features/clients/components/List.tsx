@@ -9,6 +9,8 @@ import { useClients } from '../api/useListQuery';
 import type { Client } from '../types';
 import './clients.css';
 
+const byName = new Intl.Collator('ar', { numeric: true });
+
 export function ClientList() {
   const { data, isLoading, isError, isFetching, refetch } = useClients();
   const [params, setParams] = useSearchParams();
@@ -20,9 +22,12 @@ export function ClientList() {
     if (value) next.set(key, value); else next.delete(key);
     return next;
   }, { replace: true });
-  const filtered = useMemo(() => (data || [])
-    .filter(item => !deferredSearch || Object.values(item).some(value => String(value ?? '').toLocaleLowerCase('ar').includes(deferredSearch)))
-    .sort((a, b) => sort === 'id' ? Number(b.id || 0) - Number(a.id || 0) : String(a.name || '').localeCompare(String(b.name || ''), 'ar', { numeric: true })), [data, deferredSearch, sort]);
+  const ordered = useMemo(() => [...(data || [])].sort((a, b) => sort === 'id'
+    ? Number(b.id || 0) - Number(a.id || 0)
+    : byName.compare(String(a.name || ''), String(b.name || ''))), [data, sort]);
+  const filtered = useMemo(() => !deferredSearch ? ordered : ordered.filter(item =>
+    Object.values(item).some(value => String(value ?? '').toLocaleLowerCase('ar').includes(deferredSearch))
+  ), [ordered, deferredSearch]);
   const columns = [
     { header: 'اسم العميل', accessor: (row: Client) => row.id != null ? <Link className="client-record-link" to={`/clients/${row.id}`}>{row.name || 'عميل بدون اسم'}</Link> : <span>{row.name || 'عميل بدون اسم'}</span> },
     { header: 'رقم السجل', accessor: (row: Client) => <bdi>{row.id?.toLocaleString('ar-EG') ?? '—'}</bdi> },

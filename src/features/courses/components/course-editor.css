@@ -1,3 +1,5 @@
+
+@layer legacy {
 .course-editor-page { gap: 26px; }
 .course-editor-page .enterprise-breadcrumbs { justify-content: flex-start; font-weight: 600; }
 .course-editor-title { display: flex; align-items: center; gap: 16px; min-width: 0; }
@@ -87,3 +89,4 @@
 .course-editor-panel--content .course-choice-group { padding-bottom: 4px; }
 .course-editor-panel--content .course-choice-group legend { line-height: 1.4; margin-bottom: 4px; }
 .course-editor-panel--content .course-choice-group + .course-choice-group { padding-top: 4px; }
+}

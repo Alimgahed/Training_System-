@@ -1,3 +1,5 @@
+import { DeleteConfirmation } from '../../../shared/components/DeleteConfirmation';
+import { Link } from 'react-router-dom';
 import '../../../shared/components/training-workspace.css';
 import { Table } from '../../../shared/components/Table';
 import { ErrorState } from '../../../shared/components/ErrorState';
@@ -53,6 +55,7 @@ export function PerformanceEvaluationWorkspace() {
   const token = useAuthStore((state) => state.token);
   const userId = currentUserId(token);
   const [editing, setEditing] = useState<EditingRecord>(null);
+  const [deleting, setDeleting] = useState<{ id: number; type: EvaluationRecordType } | null>(null);
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -141,14 +144,15 @@ export function PerformanceEvaluationWorkspace() {
     setValue('item_id', itemIdValue);
     setValue('score', record.score);
     setValue('notes', record.notes || '');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector<HTMLSelectElement>('.evaluation-entry-card select')?.focus();
+    document.getElementById('main-content')?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   const cancelEdit = () => { setEditing(null); reset({ target: 'course' }); };
   const visibleRecords = records.filter(record => (!courseId || Number(record.course_id || record.course?.id || record.course_participant?.course_id) === courseId) && [record.course?.name,record.course_participant?.person?.name,record.performance_evaluation_participant_category_item?.performance_evaluation_item?.name,record.score].join(' ').toLocaleLowerCase('ar').includes(search.trim().toLocaleLowerCase('ar')));
 
   return (
     <div className="evaluation-workspace training-workspace">
-      <nav className="people-breadcrumb"><a href="/">الرئيسية</a><span>‹</span><span>شئون المتدربين والتقييم</span><span>‹</span><strong>تقييم الأداء</strong></nav>
+      <nav className="people-breadcrumb"><Link to="/">الرئيسية</Link><span>‹</span><span>شئون المتدربين والتقييم</span><span>‹</span><strong>تقييم الأداء</strong></nav>
       <header className="people-header"><div><h1>تقييم الأداء التدريبي</h1><p>أدخل الدرجات ضمن البنود المتاحة لدورك في الدورة، وتابع التقييمات المسجلة.</p></div><span className="evaluation-access-note"><ClipboardCheck size={17} /> البنود المتاحة تتحدد حسب صلاحيتك</span></header>
       {message && <div className="user-feedback is-success" role="status">{message}</div>}{error && <div className="user-feedback is-error" role="alert">{error}</div>}
 
@@ -181,10 +185,11 @@ export function PerformanceEvaluationWorkspace() {
           {header:'الدرجة',accessor:'score'},
           {header:'مسجل بواسطة',accessor:r=>r.entered_by??'—'},
           {header:'التاريخ',accessor:r=>r.entered_at&&Number.isFinite(Date.parse(r.entered_at))?new Date(r.entered_at).toLocaleDateString('ar-EG'):'—'},
-          {header:'إجراءات',accessor:r=>userId!==undefined&&Number(r.entered_by)===userId?<div className="evaluation-row-actions"><Button size="sm" variant="outline" disabled={saveMutation.isPending} aria-label="تعديل التقييم" onClick={()=>beginEdit({...r,id:r.recordId})}><Pencil size={16}/></Button><Button size="sm" variant="danger" aria-label="حذف التقييم" isLoading={deleteMutation.isPending} onClick={()=>{if(window.confirm('هل تريد حذف هذا التقييم؟'))deleteMutation.mutate({id:r.recordId,type:r.__type});}}><Trash2 size={16}/></Button></div>:<span className="evaluation-readonly"><CheckCircle2 size={15}/>للعرض فقط</span>},
+          {header:'إجراءات',accessor:r=>userId!==undefined&&Number(r.entered_by)===userId?<div className="evaluation-row-actions"><Button size="sm" variant="outline" disabled={saveMutation.isPending} aria-label="تعديل التقييم" onClick={()=>beginEdit({...r,id:r.recordId})}><Pencil size={16}/></Button><Button size="sm" variant="danger" aria-label="حذف التقييم" isLoading={deleteMutation.isPending} onClick={()=>{deleteMutation.reset();setDeleting({id:r.recordId,type:r.__type});}}><Trash2 size={16}/></Button></div>:<span className="evaluation-readonly"><CheckCircle2 size={15}/>للعرض فقط</span>},
         ]}/>}
 
       </section>
+      <DeleteConfirmation open={!!deleting} description={`حذف التقييم رقم ${deleting?.id ?? ''}`} pending={deleteMutation.isPending} failed={deleteMutation.isError} onClose={() => { setDeleting(null); deleteMutation.reset(); }} onConfirm={() => { if (deleting) deleteMutation.mutate(deleting, { onSuccess: () => { if (editing?.id === deleting.id && editing.type === deleting.type) cancelEdit(); setDeleting(null); } }); }} />
     </div>
   );
 }

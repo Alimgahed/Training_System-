@@ -1,3 +1,5 @@
+import { DeleteConfirmation } from '../../../shared/components/DeleteConfirmation';
+import { Link } from 'react-router-dom';
 import '../../../shared/components/training-workspace.css';
 import { Table } from '../../../shared/components/Table';
 import { ErrorState } from '../../../shared/components/ErrorState';
@@ -30,6 +32,7 @@ type Values = z.infer<typeof schema>;
 export function PathGradeCandidateList() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [deleting, setDeleting] = useState<PathGradeCandidate | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const { data: candidates = [], isLoading, isError, refetch } = usePathGradeCandidates();
   const { data: persons = [], isLoading: loadingPersons, isError: errorPersons, refetch: retryPersons } = usePersons();
@@ -58,7 +61,7 @@ export function PathGradeCandidateList() {
 
   return (
     <div className="candidate-page training-workspace">
-      <nav className="people-breadcrumb"><a href="/">الرئيسية</a><span>‹</span><span>شئون المتدربين والتقييم</span><span>‹</span><strong>المرشحون للمسارات</strong></nav>
+      <nav className="people-breadcrumb"><Link to="/">الرئيسية</Link><span>‹</span><span>شئون المتدربين والتقييم</span><span>‹</span><strong>المرشحون للمسارات</strong></nav>
       <header className="people-header"><div><h1>المرشحون للمسارات التدريبية</h1><p>ربط الموظف بالمسار والدرجة والفصل والتقييم النهائي.</p></div></header>
       {(saveMutation.isError || deleteMutation.isError) && <div className="enterprise-form-error" role="alert">تعذر تنفيذ العملية. راجع الاتصال والصلاحيات وأعد المحاولة.</div>}
       <section className="candidate-form-card">
@@ -82,9 +85,10 @@ export function PathGradeCandidateList() {
           {header:'المسار والدرجة',accessor:c=>c.path_grade?pathGradeLabel(c.path_grade):c.path_grade_id||'—'},
           {header:'الفصل',accessor:c=>c.term?.name||c.term_id||'—'},
           {header:'التقييم النهائي',accessor:c=>c.final_evaluation?.name||c.final_evaluation_id||'—'},
-          {header:'إجراءات',accessor:c=><div className="candidate-actions"><Button size="sm" variant="outline" disabled={saveMutation.isPending} onClick={()=>editCandidate(c)} aria-label="تعديل الترشيح"><Pencil size={16}/></Button><Button size="sm" variant="danger" isLoading={deleteMutation.isPending} onClick={()=>{if(c.id&&window.confirm('حذف ترشيح الموظف من المسار؟'))deleteMutation.mutate(c.id);}} aria-label="حذف الترشيح"><Trash2 size={16}/></Button></div>},
+          {header:'إجراءات',accessor:c=><div className="candidate-actions"><Button size="sm" variant="outline" disabled={saveMutation.isPending} onClick={()=>editCandidate(c)} aria-label="تعديل الترشيح"><Pencil size={16}/></Button><Button size="sm" variant="danger" disabled={!c.id} isLoading={deleteMutation.isPending} onClick={()=>{deleteMutation.reset();setDeleting(c);}} aria-label="حذف الترشيح"><Trash2 size={16}/></Button></div>},
         ]}/>}
       </section>
+      <DeleteConfirmation open={!!deleting} description={`حذف ترشيح ${deleting?.person?.name || `الموظف #${deleting?.person_id ?? ''}`} من المسار`} pending={deleteMutation.isPending} failed={deleteMutation.isError} onClose={() => { setDeleting(null); deleteMutation.reset(); }} onConfirm={() => { if (deleting?.id) deleteMutation.mutate(deleting.id, { onSuccess: () => { if (editingId === deleting.id) { setEditingId(null); reset(); } setDeleting(null); } }); }} />
     </div>
   );
 }

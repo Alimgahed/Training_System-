@@ -1,19 +1,13 @@
+import { InfoField } from '../../../shared/components/InfoField';
+import { LinkButton } from '../../../shared/components/LinkButton';
 import { ArrowRight } from 'lucide-react';
-import React from 'react';
-import { Link,useParams } from 'react-router-dom';
-import { Button } from '../../../shared/components/Button';
+import { useParams } from 'react-router-dom';
 import { Card } from '../../../shared/components/Card';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingSkeleton } from '../../../shared/components/LoadingSkeleton';
 import { PageHeader } from '../../../shared/components/PageHeader';
 import { useRoom } from '../api/useGetQuery';
 
-const InfoField: React.FC<{ label: string; value: any }> = ({ label, value }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)', fontWeight: 500 }}>{label}</span>
-    <span style={{ fontSize: 'var(--font-size-base)', color: 'var(--color-text-primary)' }}>{value ?? '—'}</span>
-  </div>
-);
 
 export function RoomDetail() {
   const { id } = useParams<{ id: string }>();
@@ -33,9 +27,7 @@ export function RoomDetail() {
           { label: data?.name || '#' + id },
         ]}
         actions={
-          <Link to="/rooms">
-            <Button variant="outline" size="sm"><ArrowRight size={16} /> العودة للقائمة</Button>
-          </Link>
+          <LinkButton to="/rooms" variant="outline" size="sm"><ArrowRight size={16} /> العودة للقائمة</LinkButton>
         }
       />
 

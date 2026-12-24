@@ -88,9 +88,9 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
       <nav className="sidebar-nav">
         {menuGroups.map((group) => {
           if (group.path) return <Link key={group.title} to={group.path} onClick={onClose} className={`sidebar-link ${isActive(group.path) ? 'is-active' : ''}`} aria-current={isActive(group.path) ? 'page' : undefined}>{group.icon}<span>{group.title}</span></Link>;
-          const expanded = openGroups[group.title] ?? isGroupActive(group.items);
+          const expanded = isGroupActive(group.items) ? openGroups[`${pathname}:${group.title}`] ?? true : openGroups[group.title] ?? false;
           return <section className={`sidebar-group ${expanded ? 'is-expanded' : ''}`} key={group.title}>
-            <button className="sidebar-group__trigger" aria-expanded={expanded} onClick={() => setOpenGroups((state) => ({ ...state, [group.title]: !expanded }))}>
+            <button className="sidebar-group__trigger" aria-expanded={expanded} onClick={() => setOpenGroups((state) => ({ ...state, [isGroupActive(group.items) ? `${pathname}:${group.title}` : group.title]: !expanded }))}>
               <span className="sidebar-group__label">{group.icon}<span>{group.title}</span></span><ChevronDown size={16} aria-hidden="true" />
             </button>
             <div className="sidebar-group__items" hidden={!expanded}>

@@ -1,3 +1,5 @@
+
+@layer legacy {
 .grade-directory .enterprise-record-link { display:inline-flex; align-items:center; min-height:44px; }
 .grade-identity { display:grid; gap:4px; }
 .grade-identity small { color:var(--color-text-secondary); }
@@ -12,4 +14,5 @@
   .grade-directory .record-kpi__copy p { display:none; }
   .grade-directory .record-kpi__copy strong { font-size:22px; }
   .grade-directory .record-kpi__icon { display:none; }
+}
 }

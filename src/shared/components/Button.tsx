@@ -12,6 +12,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button
         ref={ref}
+        aria-busy={isLoading || undefined}
         disabled={disabled || isLoading}
         className={classes}
         style={style}

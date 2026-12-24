@@ -1,3 +1,5 @@
+
+@layer legacy {
 .exam-result-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
 .exam-result-metrics article { padding:20px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); }
 .exam-result-metrics h2 { font-size:14px; font-weight:500; color:var(--color-text-secondary); margin:0 0 12px; line-height:1.6; }
@@ -15,3 +17,4 @@
 .exam-detail-grid .enterprise-data { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media(max-width:620px) { .exam-detail-grid .enterprise-data { grid-template-columns:1fr; } }
 .exam-detail-grid > .ui-card:first-child .enterprise-skeleton { min-height:210px; }
+}
